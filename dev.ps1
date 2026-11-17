@@ -4,50 +4,23 @@ Write-Host "Starting MapsGuide Development Environment..." -ForegroundColor Cyan
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-# Setup environment
-$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:USERPROFILE\.rustup\toolchains\stable-x86_64-pc-windows-gnu\lib\rustlib\x86_64-pc-windows-gnu\bin\self-contained;C:\Program Files\Docker\Docker\resources\bin;$env:PATH"
-$env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/mapsguide"
-
-# Start Docker containers
-Write-Host "`nStarting Docker containers..." -ForegroundColor Yellow
-docker-compose -f "$projectRoot/docker-compose.yml" up -d
-
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "Failed to start Docker containers" -ForegroundColor Red
-    exit 1
-}
-
-# Wait for PostgreSQL to be ready
-Write-Host "Waiting for PostgreSQL to be ready..." -ForegroundColor Yellow
-$maxRetries = 30
-$retries = 0
-while ($retries -lt $maxRetries) {
-    $result = docker-compose -f "$projectRoot/docker-compose.yml" ps mapsguide-db 2>&1
-    if ($result -match "healthy|running") {
-        Write-Host "PostgreSQL is ready!" -ForegroundColor Green
-        break
-    }
-    Start-Sleep -Seconds 1
-    $retries++
-    Write-Host "." -NoNewline
-}
-
 # Setup backend
-Write-Host "`n`nSetting up Rust backend..." -ForegroundColor Yellow
+Write-Host "`nSetting up Node.js backend..." -ForegroundColor Yellow
 $backendPath = "$projectRoot/backend"
 cd $backendPath
 
-# Run migrations
-Write-Host "Running migrations..." -ForegroundColor Yellow
-& cargo sqlx database create 2>$null
-& cargo sqlx migrate run
+# Install dependencies
+if (-not (Test-Path "$backendPath/node_modules")) {
+    Write-Host "Installing backend dependencies..." -ForegroundColor Yellow
+    npm install
+}
 
 # Start backend server
 Write-Host "Starting backend server on port 3001..." -ForegroundColor Green
-$backendProcess = Start-Process -FilePath "cargo" -ArgumentList "run" -WorkingDirectory $backendPath -PassThru
+$backendProcess = Start-Process -FilePath "node" -ArgumentList "server.js" -WorkingDirectory $backendPath -PassThru
 
-# Small delay to let backend start
-Start-Sleep -Seconds 3
+# Wait for backend to start
+Start-Sleep -Seconds 2
 
 # Setup frontend
 Write-Host "`nSetting up React frontend..." -ForegroundColor Yellow
@@ -56,7 +29,7 @@ cd $frontendPath
 
 # Check if node_modules exists
 if (-not (Test-Path "$frontendPath/node_modules")) {
-    Write-Host "Installing npm dependencies..." -ForegroundColor Yellow
+    Write-Host "Installing frontend dependencies..." -ForegroundColor Yellow
     npm install
 }
 
@@ -67,7 +40,6 @@ $frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run", "dev" -Wor
 Write-Host "`nMapsGuide is running!" -ForegroundColor Green
 Write-Host "Frontend: http://localhost:3000" -ForegroundColor Cyan
 Write-Host "Backend:  http://localhost:3001" -ForegroundColor Cyan
-Write-Host "Database: localhost:5432" -ForegroundColor Cyan
 Write-Host "`nPress Ctrl+C to stop all services" -ForegroundColor Yellow
 
 # Wait for backend
@@ -78,4 +50,3 @@ Write-Host "`nShutting down..." -ForegroundColor Yellow
 if ($frontendProcess) {
     $frontendProcess | Stop-Process -Force -ErrorAction SilentlyContinue
 }
-docker-compose -f "$projectRoot/docker-compose.yml" down

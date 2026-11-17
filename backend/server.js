@@ -1,11 +1,8 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import Database from 'better-sqlite3';
 import { fileURLToPath } from 'url';
 import path from 'path';
-
-dotenv.config();
+import fs from 'fs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,48 +14,14 @@ const PORT = 3001;
 app.use(cors());
 app.use(express.json());
 
-// Initialize database
-const dbPath = path.join(__dirname, '..', 'mapsguide.db');
-const db = new Database(dbPath);
+// Data file path
+const dataFilePath = path.join(__dirname, '..', 'places.json');
 
-// Enable foreign keys
-db.pragma('journal_mode = WAL');
-
-// Initialize database tables
-function initializeDatabase() {
-  const createTableSQL = `
-    CREATE TABLE IF NOT EXISTS places (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      description TEXT NOT NULL,
-      category TEXT NOT NULL,
-      latitude REAL NOT NULL,
-      longitude REAL NOT NULL,
-      what_to_visit TEXT,
-      why_interesting TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-  `;
-
-  const createIndexSQL = `
-    CREATE INDEX IF NOT EXISTS idx_places_location ON places(latitude, longitude);
-  `;
-
-  db.exec(createTableSQL);
-  db.exec(createIndexSQL);
-
-  // Check if we need to seed data
-  const countStmt = db.prepare('SELECT COUNT(*) as count FROM places');
-  const { count } = countStmt.get();
-
-  if (count === 0) {
-    seedPlaces();
-  }
-}
-
-function seedPlaces() {
-  const places = [
+// Initialize places data
+function initializeData() {
+  const defaultPlaces = [
     {
+      id: 1,
       name: 'Red Square',
       description: 'Historic square in Moscow center',
       category: 'Historic Site',
@@ -68,6 +31,7 @@ function seedPlaces() {
       why_interesting: 'One of the most iconic squares in the world with unique architecture'
     },
     {
+      id: 2,
       name: "Saint Basil's Cathedral",
       description: 'Iconic cathedral with distinctive colorful onion domes',
       category: 'Religious',
@@ -77,6 +41,7 @@ function seedPlaces() {
       why_interesting: 'Unique architectural style, UNESCO World Heritage site'
     },
     {
+      id: 3,
       name: 'Moscow Kremlin',
       description: 'Historic fortified complex',
       category: 'Historic Site',
@@ -86,6 +51,7 @@ function seedPlaces() {
       why_interesting: 'Center of Russian power, 5 centuries of history'
     },
     {
+      id: 4,
       name: 'Tretyakov Gallery',
       description: 'Major art museum',
       category: 'Museum',
@@ -95,6 +61,7 @@ function seedPlaces() {
       why_interesting: "World's largest collection of Russian art"
     },
     {
+      id: 5,
       name: 'Pushkin State Museum',
       description: 'Fine arts museum',
       category: 'Museum',
@@ -104,6 +71,7 @@ function seedPlaces() {
       why_interesting: 'One of the finest art museums in Russia'
     },
     {
+      id: 6,
       name: 'Moscow State University',
       description: 'Main campus with observation deck',
       category: 'Educational',
@@ -113,6 +81,7 @@ function seedPlaces() {
       why_interesting: 'Panoramic view of Moscow, Stalinist architecture'
     },
     {
+      id: 7,
       name: 'Bolshoi Theatre',
       description: 'Famous opera and ballet theatre',
       category: 'Entertainment',
@@ -122,6 +91,7 @@ function seedPlaces() {
       why_interesting: 'World-renowned performances and historic venue'
     },
     {
+      id: 8,
       name: 'GUM Department Store',
       description: 'Historic shopping arcade',
       category: 'Shopping',
@@ -131,6 +101,7 @@ function seedPlaces() {
       why_interesting: 'Beautiful Soviet-era architecture with modern retail'
     },
     {
+      id: 9,
       name: 'Victory Park',
       description: 'Major war memorial park',
       category: 'Park',
@@ -140,6 +111,7 @@ function seedPlaces() {
       why_interesting: 'Peaceful memorial space with panoramic city views'
     },
     {
+      id: 10,
       name: 'Gorky Park',
       description: 'Popular public park',
       category: 'Park',
@@ -149,6 +121,7 @@ function seedPlaces() {
       why_interesting: 'Green space with cultural events and attractions'
     },
     {
+      id: 11,
       name: 'Christ the Savior Cathedral',
       description: 'Largest Orthodox cathedral',
       category: 'Religious',
@@ -158,6 +131,7 @@ function seedPlaces() {
       why_interesting: 'Magnificent white marble cathedral overlooking Moscow river'
     },
     {
+      id: 12,
       name: 'Patriarchal Ponds',
       description: 'Scenic urban pond',
       category: 'Park',
@@ -167,6 +141,7 @@ function seedPlaces() {
       why_interesting: 'Quiet oasis in the city, literary significance'
     },
     {
+      id: 13,
       name: 'Izmailovo Kremlin',
       description: 'Reconstructed wooden kremlin',
       category: 'Historic Site',
@@ -176,6 +151,7 @@ function seedPlaces() {
       why_interesting: 'Unique wooden architecture and craft market'
     },
     {
+      id: 14,
       name: 'Armoury Chamber',
       description: 'Museum of Kremlin treasures',
       category: 'Museum',
@@ -185,6 +161,7 @@ function seedPlaces() {
       why_interesting: 'Priceless collection of Russian imperial artifacts'
     },
     {
+      id: 15,
       name: 'Novodevichy Convent',
       description: "Historic women's convent",
       category: 'Religious',
@@ -195,26 +172,20 @@ function seedPlaces() {
     }
   ];
 
-  const stmt = db.prepare(`
-    INSERT INTO places (name, description, category, latitude, longitude, what_to_visit, why_interesting)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
+  if (!fs.existsSync(dataFilePath)) {
+    fs.writeFileSync(dataFilePath, JSON.stringify(defaultPlaces, null, 2));
+    console.log(`Created places database at ${dataFilePath}`);
+  }
+}
 
-  const insertMany = db.transaction((places) => {
-    for (const place of places) {
-      stmt.run(
-        place.name,
-        place.description,
-        place.category,
-        place.latitude,
-        place.longitude,
-        place.what_to_visit,
-        place.why_interesting
-      );
-    }
-  });
-
-  insertMany(places);
+function getPlaces() {
+  try {
+    const data = fs.readFileSync(dataFilePath, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Error reading places:', error);
+    return [];
+  }
 }
 
 // Helper function to calculate distance using Haversine formula
@@ -247,8 +218,7 @@ app.get('/api/places', (req, res) => {
     const longitude = parseFloat(lng);
     const radius = parseFloat(radius_km) || 10;
 
-    const stmt = db.prepare('SELECT * FROM places');
-    const allPlaces = stmt.all();
+    const allPlaces = getPlaces();
 
     // Filter places by distance
     const placesWithDistance = allPlaces
@@ -272,9 +242,10 @@ app.get('/api/places', (req, res) => {
 app.get('/api/places/:id', (req, res) => {
   try {
     const { id } = req.params;
+    const placeId = parseInt(id);
 
-    const stmt = db.prepare('SELECT * FROM places WHERE id = ?');
-    const place = stmt.get(id);
+    const places = getPlaces();
+    const place = places.find((p) => p.id === placeId);
 
     if (!place) {
       return res.status(404).json({ error: 'Place not found' });
@@ -298,9 +269,10 @@ app.use((err, req, res, next) => {
 });
 
 // Initialize and start
-initializeDatabase();
+initializeData();
 
 app.listen(PORT, () => {
   console.log(`Server running on http://127.0.0.1:${PORT}`);
-  console.log(`Database: ${dbPath}`);
+  console.log(`Database: ${dataFilePath}`);
 });
+

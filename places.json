@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "name": "Red Square",
+    "description": "Historic square in Moscow center",
+    "category": "Historic Site",
+    "latitude": 55.7539,
+    "longitude": 37.6208,
+    "what_to_visit": "Saint Basil's Cathedral, Lenin Mausoleum, Kremlin Wall",
+    "why_interesting": "One of the most iconic squares in the world with unique architecture"
+  },
+  {
+    "id": 2,
+    "name": "Saint Basil's Cathedral",
+    "description": "Iconic cathedral with distinctive colorful onion domes",
+    "category": "Religious",
+    "latitude": 55.7527,
+    "longitude": 37.6233,
+    "what_to_visit": "Interior chambers, exhibitions",
+    "why_interesting": "Unique architectural style, UNESCO World Heritage site"
+  },
+  {
+    "id": 3,
+    "name": "Moscow Kremlin",
+    "description": "Historic fortified complex",
+    "category": "Historic Site",
+    "latitude": 55.7485,
+    "longitude": 37.6172,
+    "what_to_visit": "Cathedrals, palaces, armory",
+    "why_interesting": "Center of Russian power, 5 centuries of history"
+  },
+  {
+    "id": 4,
+    "name": "Tretyakov Gallery",
+    "description": "Major art museum",
+    "category": "Museum",
+    "latitude": 55.7425,
+    "longitude": 37.6196,
+    "what_to_visit": "Russian art collection from 11th century to present",
+    "why_interesting": "World's largest collection of Russian art"
+  },
+  {
+    "id": 5,
+    "name": "Pushkin State Museum",
+    "description": "Fine arts museum",
+    "category": "Museum",
+    "latitude": 55.7425,
+    "longitude": 37.6062,
+    "what_to_visit": "European art, Egyptian antiquities, contemporary exhibitions",
+    "why_interesting": "One of the finest art museums in Russia"
+  },
+  {
+    "id": 6,
+    "name": "Moscow State University",
+    "description": "Main campus with observation deck",
+    "category": "Educational",
+    "latitude": 55.7386,
+    "longitude": 37.5295,
+    "what_to_visit": "Observation deck, campus tour",
+    "why_interesting": "Panoramic view of Moscow, Stalinist architecture"
+  },
+  {
+    "id": 7,
+    "name": "Bolshoi Theatre",
+    "description": "Famous opera and ballet theatre",
+    "category": "Entertainment",
+    "latitude": 55.7555,
+    "longitude": 37.6201,
+    "what_to_visit": "Ballet and opera performances",
+    "why_interesting": "World-renowned performances and historic venue"
+  },
+  {
+    "id": 8,
+    "name": "GUM Department Store",
+    "description": "Historic shopping arcade",
+    "category": "Shopping",
+    "latitude": 55.7542,
+    "longitude": 37.6221,
+    "what_to_visit": "Shopping, dining, exhibitions",
+    "why_interesting": "Beautiful Soviet-era architecture with modern retail"
+  },
+  {
+    "id": 9,
+    "name": "Victory Park",
+    "description": "Major war memorial park",
+    "category": "Park",
+    "latitude": 55.7353,
+    "longitude": 37.5031,
+    "what_to_visit": "WWII museum, monument, gardens",
+    "why_interesting": "Peaceful memorial space with panoramic city views"
+  },
+  {
+    "id": 10,
+    "name": "Gorky Park",
+    "description": "Popular public park",
+    "category": "Park",
+    "latitude": 55.7317,
+    "longitude": 37.5975,
+    "what_to_visit": "Walking paths, cafes, seasonal activities",
+    "why_interesting": "Green space with cultural events and attractions"
+  },
+  {
+    "id": 11,
+    "name": "Christ the Savior Cathedral",
+    "description": "Largest Orthodox cathedral",
+    "category": "Religious",
+    "latitude": 55.7436,
+    "longitude": 37.5959,
+    "what_to_visit": "Interior decoration, viewing gallery",
+    "why_interesting": "Magnificent white marble cathedral overlooking Moscow river"
+  },
+  {
+    "id": 12,
+    "name": "Patriarchal Ponds",
+    "description": "Scenic urban pond",
+    "category": "Park",
+    "latitude": 55.7629,
+    "longitude": 37.5952,
+    "what_to_visit": "Walking around the pond, benches, street cafes",
+    "why_interesting": "Quiet oasis in the city, literary significance"
+  },
+  {
+    "id": 13,
+    "name": "Izmailovo Kremlin",
+    "description": "Reconstructed wooden kremlin",
+    "category": "Historic Site",
+    "latitude": 55.7944,
+    "longitude": 37.7767,
+    "what_to_visit": "Museum exhibits, artisan shops, churches",
+    "why_interesting": "Unique wooden architecture and craft market"
+  },
+  {
+    "id": 14,
+    "name": "Armoury Chamber",
+    "description": "Museum of Kremlin treasures",
+    "category": "Museum",
+    "latitude": 55.7476,
+    "longitude": 37.6151,
+    "what_to_visit": "Royal regalia, weapons, carriages, jewelry",
+    "why_interesting": "Priceless collection of Russian imperial artifacts"
+  },
+  {
+    "id": 15,
+    "name": "Novodevichy Convent",
+    "description": "Historic women's convent",
+    "category": "Religious",
+    "latitude": 55.7353,
+    "longitude": 37.5535,
+    "what_to_visit": "Convent buildings, cemetery, museum",
+    "why_interesting": "Elegant white walls, 16th century fortified monastery"
+  }
+]

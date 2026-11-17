@@ -15,20 +15,20 @@ export const PlacesList: React.FC<PlacesListProps> = ({
   onSelectPlace,
 }) => {
   if (loading) {
-    return <div className="places-list"><div className="loading">Loading places...</div></div>;
+    return <div className="places-list"><div className="loading">Загрузка мест...</div></div>;
   }
 
   if (error) {
-    return <div className="places-list"><div className="error">Error: {error}</div></div>;
+    return <div className="places-list"><div className="error">Ошибка: {error}</div></div>;
   }
 
   if (places.length === 0) {
-    return <div className="places-list"><div className="empty">No places found. Try a larger radius or different location.</div></div>;
+    return <div className="places-list"><div className="empty">Мест не найдено. Попробуйте увеличить радиус поиска или выбрать другое место.</div></div>;
   }
 
   return (
     <div className="places-list">
-      <h3>Found {places.length} places</h3>
+      <h3>Найдено {places.length} мест</h3>
       <div className="places-grid">
         {places.map((place) => (
           <div
@@ -39,7 +39,7 @@ export const PlacesList: React.FC<PlacesListProps> = ({
             <h4>{place.name}</h4>
             <p className="category">{place.category}</p>
             <p className="description">{place.description}</p>
-            <p className="distance">📍 {place.distance_km} km away</p>
+            <p className="distance">📍 {place.distance_km.toFixed(1)} км</p>
           </div>
         ))}
       </div>

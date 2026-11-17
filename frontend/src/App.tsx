@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SearchForm } from './components/SearchForm';
 import { Map } from './components/Map';
 import { PlacesList } from './components/PlacesList';
 import { PlaceDetail } from './components/PlaceDetail';
 import { placesAPI } from './api';
 import { PlaceWithDistance } from './types';
+import { useUserLocation } from './hooks/useUserLocation';
 import './App.css';
 
 function App() {
@@ -12,6 +13,9 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [selectedPlace, setSelectedPlace] = useState<PlaceWithDistance | null>(null);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
+
+  const { status: geoStatus, coords: userCoords, error: geoError } = useUserLocation();
 
   const [searchParams, setSearchParams] = useState({
     lat: 55.7539,
@@ -35,16 +39,25 @@ function App() {
     }
   };
 
+  // Когда геопозиция определена — переносим центр поиска на пользователя
+  const appliedUserCoords = useRef(false);
+  useEffect(() => {
+    if (!userCoords || appliedUserCoords.current) return;
+    appliedUserCoords.current = true;
+    handleSearch(userCoords.lat, userCoords.lng, searchParams.radius);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userCoords]);
+
   return (
     <div className="app">
-      <header className="header">
-        <h1>🗺️ MapsGuide</h1>
-        <p>Discover landmarks and attractions around you</p>
-      </header>
-
       <div className="container">
         <aside className="sidebar">
-          <SearchForm onSearch={handleSearch} loading={loading} />
+          <SearchForm
+            onSearch={handleSearch}
+            loading={loading}
+            initialLat={searchParams.lat}
+            initialLng={searchParams.lng}
+          />
           <PlacesList
             places={places}
             loading={loading}
@@ -60,11 +73,26 @@ function App() {
             radius={searchParams.radius}
             places={places}
             onMarkerClick={setSelectedPlace}
+            userCoords={userCoords}
           />
         </main>
       </div>
 
       <PlaceDetail place={selectedPlace} onClose={() => setSelectedPlace(null)} />
+
+      {!noticeDismissed && (geoStatus === 'denied' || geoStatus === 'error') && geoError && (
+        <div className="geo-notice" role="status">
+          <span className="geo-notice__text">{geoError}</span>
+          <button
+            type="button"
+            className="geo-notice__close"
+            aria-label="Закрыть уведомление"
+            onClick={() => setNoticeDismissed(true)}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }

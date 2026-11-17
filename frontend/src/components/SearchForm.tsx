@@ -1,17 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface SearchFormProps {
   onSearch: (lat: number, lng: number, radius: number) => void;
   loading: boolean;
+  initialLat?: number;
+  initialLng?: number;
 }
 
-export const SearchForm: React.FC<SearchFormProps> = ({ onSearch, loading }) => {
+export const SearchForm: React.FC<SearchFormProps> = ({
+  onSearch,
+  loading,
+  initialLat = 55.7539,
+  initialLng = 37.6208,
+}) => {
   const [address, setAddress] = useState('');
   const [radius, setRadius] = useState(5);
 
   // Moscow center as default
-  const [lat, setLat] = useState(55.7539);
-  const [lng, setLng] = useState(37.6208);
+  const [lat, setLat] = useState(initialLat);
+  const [lng, setLng] = useState(initialLng);
+
+  // Синхронизируем поля, когда координаты меняются извне (например, из геолокации)
+  useEffect(() => {
+    setLat(initialLat);
+    setLng(initialLng);
+  }, [initialLat, initialLng]);
 
   const handleSearch = () => {
     if (lat && lng && radius) {
@@ -19,48 +32,61 @@ export const SearchForm: React.FC<SearchFormProps> = ({ onSearch, loading }) => 
     }
   };
 
+  const handleRadiusChange = (newRadius: number) => {
+    setRadius(newRadius);
+  };
+
+  const handleRadiusEnd = () => {
+    if (lat && lng) {
+      onSearch(lat, lng, radius);
+    }
+  };
+
   const handleDefaultLocation = () => {
     setLat(55.7539);
     setLng(37.6208);
-    setAddress('Red Square, Moscow');
+    setAddress('Красная площадь, Москва');
+    onSearch(55.7539, 37.6208, radius);
   };
 
   return (
     <div className="search-form">
-      <h2>Find Places</h2>
+      <h2>Поиск мест</h2>
 
       <div className="form-group">
-        <label>Location (Lat, Lng)</label>
+        <label>Локация (широта, долгота)</label>
         <div className="coords-input">
           <input
             type="number"
             step="0.0001"
             value={lat}
             onChange={(e) => setLat(parseFloat(e.target.value))}
-            placeholder="Latitude"
+            placeholder="Широта"
           />
           <input
             type="number"
             step="0.0001"
             value={lng}
             onChange={(e) => setLng(parseFloat(e.target.value))}
-            placeholder="Longitude"
+            placeholder="Долгота"
           />
         </div>
         <button type="button" onClick={handleDefaultLocation} className="btn-secondary">
-          Use Red Square, Moscow
+          Красная площадь, Москва
         </button>
       </div>
 
       <div className="form-group">
-        <label>Search Radius: {radius} km</label>
+        <label>Радиус поиска: {radius} км</label>
         <input
           type="range"
           min="0.5"
           max="50"
           step="0.5"
           value={radius}
-          onChange={(e) => setRadius(parseFloat(e.target.value))}
+          onChange={(e) => handleRadiusChange(parseFloat(e.target.value))}
+          onMouseUp={handleRadiusEnd}
+          onTouchEnd={handleRadiusEnd}
         />
       </div>
 
@@ -69,7 +95,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({ onSearch, loading }) => 
         disabled={loading}
         className="btn-primary"
       >
-        {loading ? 'Searching...' : 'Search'}
+        {loading ? 'Поиск...' : 'Найти'}
       </button>
     </div>
   );

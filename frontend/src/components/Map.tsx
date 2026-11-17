@@ -1,6 +1,8 @@
 import React from 'react';
-import { MapContainer, TileLayer, Marker, Circle, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Circle, Popup, ZoomControl } from 'react-leaflet';
 import L from 'leaflet';
+import { UserLocationMarker } from './UserLocationMarker';
+import type { UserCoords } from '../hooks/useUserLocation';
 
 interface MapProps {
   centerLat: number;
@@ -8,6 +10,7 @@ interface MapProps {
   radius: number;
   places: Array<{ id: string; name: string; latitude: number; longitude: number }>;
   onMarkerClick?: (place: any) => void;
+  userCoords?: UserCoords | null;
 }
 
 // Fix Leaflet default icons
@@ -26,26 +29,33 @@ export const Map: React.FC<MapProps> = ({
   radius,
   places,
   onMarkerClick,
+  userCoords = null,
 }) => {
   return (
     <div className="map-container">
       <MapContainer
         center={[centerLat, centerLng]}
         zoom={13}
-        style={{ height: '500px', width: '100%' }}
+        style={{ height: '100%', width: '100%' }}
+        attributionControl={false}
+        zoomControl={false}
       >
+        <ZoomControl position="bottomright" />
+
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
+
+        {/* Текущая позиция пользователя */}
+        <UserLocationMarker coords={userCoords} />
 
         {/* Center marker */}
         <Marker position={[centerLat, centerLng]}>
-          <Popup>Search Center</Popup>
+          <Popup>Центр поиска</Popup>
         </Marker>
 
         {/* Search radius circle */}
-        <Circle center={[centerLat, centerLng]} radius={radius * 1000} />
+        <Circle key={`circle-${radius}`} center={[centerLat, centerLng]} radius={radius * 1000} />
 
         {/* Place markers */}
         {places.map((place) => (

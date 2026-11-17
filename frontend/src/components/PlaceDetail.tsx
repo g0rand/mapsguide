@@ -18,31 +18,31 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose }) => {
 
         <div className="detail-grid">
           <div>
-            <strong>Category:</strong> {place.category}
+            <strong>Категория:</strong> {place.category}
           </div>
           <div>
-            <strong>Distance:</strong> {place.distance_km} km away
+            <strong>Расстояние:</strong> {place.distance_km.toFixed(1)} км
           </div>
           <div>
-            <strong>Coordinates:</strong> {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}
+            <strong>Координаты:</strong> {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}
           </div>
         </div>
 
         <div className="detail-section">
-          <h3>Description</h3>
+          <h3>Описание</h3>
           <p>{place.description}</p>
         </div>
 
         {place.what_to_visit && (
           <div className="detail-section">
-            <h3>What to Visit</h3>
+            <h3>Что посетить</h3>
             <p>{place.what_to_visit}</p>
           </div>
         )}
 
         {place.why_interesting && (
           <div className="detail-section">
-            <h3>Why It's Interesting</h3>
+            <h3>Почему это интересно</h3>
             <p>{place.why_interesting}</p>
           </div>
         )}

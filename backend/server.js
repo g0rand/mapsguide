@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors());
@@ -22,153 +22,153 @@ function initializeData() {
   const defaultPlaces = [
     {
       id: 1,
-      name: 'Red Square',
-      description: 'Historic square in Moscow center',
-      category: 'Historic Site',
+      name: 'Красная площадь',
+      description: 'Историческая площадь в центре Москвы',
+      category: 'Исторический памятник',
       latitude: 55.7539,
       longitude: 37.6208,
-      what_to_visit: "Saint Basil's Cathedral, Lenin Mausoleum, Kremlin Wall",
-      why_interesting: 'One of the most iconic squares in the world with unique architecture'
+      what_to_visit: 'Храм Василия Блаженного, Мавзолей Ленина, Кремлёвская стена',
+      why_interesting: 'Одна из самых известных площадей в мире с уникальной архитектурой'
     },
     {
       id: 2,
-      name: "Saint Basil's Cathedral",
-      description: 'Iconic cathedral with distinctive colorful onion domes',
-      category: 'Religious',
+      name: 'Храм Василия Блаженного',
+      description: 'Культовое сооружение с характерными разноцветными луковичными куполами',
+      category: 'Религиозный памятник',
       latitude: 55.7527,
       longitude: 37.6233,
-      what_to_visit: 'Interior chambers, exhibitions',
-      why_interesting: 'Unique architectural style, UNESCO World Heritage site'
+      what_to_visit: 'Внутренние камеры, выставки',
+      why_interesting: 'Уникальный архитектурный стиль, объект всемирного наследия ЮНЕСКО'
     },
     {
       id: 3,
-      name: 'Moscow Kremlin',
-      description: 'Historic fortified complex',
-      category: 'Historic Site',
+      name: 'Московский Кремль',
+      description: 'Историческое укреплённое сооружение',
+      category: 'Исторический памятник',
       latitude: 55.7485,
       longitude: 37.6172,
-      what_to_visit: 'Cathedrals, palaces, armory',
-      why_interesting: 'Center of Russian power, 5 centuries of history'
+      what_to_visit: 'Соборы, дворцы, арсенал',
+      why_interesting: 'Центр российской власти, 5 веков истории'
     },
     {
       id: 4,
-      name: 'Tretyakov Gallery',
-      description: 'Major art museum',
-      category: 'Museum',
+      name: 'Третьяковская галерея',
+      description: 'Крупнейший художественный музей',
+      category: 'Музей',
       latitude: 55.7425,
       longitude: 37.6196,
-      what_to_visit: 'Russian art collection from 11th century to present',
-      why_interesting: "World's largest collection of Russian art"
+      what_to_visit: 'Коллекция русского искусства с XI века по наши дни',
+      why_interesting: 'Крупнейшая в мире коллекция русского искусства'
     },
     {
       id: 5,
-      name: 'Pushkin State Museum',
-      description: 'Fine arts museum',
-      category: 'Museum',
+      name: 'Государственный музей изобразительных искусств имени А.С. Пушкина',
+      description: 'Музей изящных искусств',
+      category: 'Музей',
       latitude: 55.7425,
       longitude: 37.6062,
-      what_to_visit: 'European art, Egyptian antiquities, contemporary exhibitions',
-      why_interesting: 'One of the finest art museums in Russia'
+      what_to_visit: 'Европейское искусство, египетские древности, современные выставки',
+      why_interesting: 'Один из лучших художественных музеев России'
     },
     {
       id: 6,
-      name: 'Moscow State University',
-      description: 'Main campus with observation deck',
-      category: 'Educational',
+      name: 'Московский государственный университет',
+      description: 'Главный кампус с площадкой для наблюдения',
+      category: 'Образовательное учреждение',
       latitude: 55.7386,
       longitude: 37.5295,
-      what_to_visit: 'Observation deck, campus tour',
-      why_interesting: 'Panoramic view of Moscow, Stalinist architecture'
+      what_to_visit: 'Смотровая площадка, экскурсия по кампусу',
+      why_interesting: 'Панорамный вид Москвы, сталинская архитектура'
     },
     {
       id: 7,
-      name: 'Bolshoi Theatre',
-      description: 'Famous opera and ballet theatre',
-      category: 'Entertainment',
+      name: 'Большой театр',
+      description: 'Знаменитый театр оперы и балета',
+      category: 'Развлечения',
       latitude: 55.7555,
       longitude: 37.6201,
-      what_to_visit: 'Ballet and opera performances',
-      why_interesting: 'World-renowned performances and historic venue'
+      what_to_visit: 'Представления балета и оперы',
+      why_interesting: 'Всемирно известные представления и историческое место'
     },
     {
       id: 8,
-      name: 'GUM Department Store',
-      description: 'Historic shopping arcade',
-      category: 'Shopping',
+      name: 'ГУМ',
+      description: 'Исторический торговый комплекс',
+      category: 'Торговля',
       latitude: 55.7542,
       longitude: 37.6221,
-      what_to_visit: 'Shopping, dining, exhibitions',
-      why_interesting: 'Beautiful Soviet-era architecture with modern retail'
+      what_to_visit: 'Магазины, рестораны, выставки',
+      why_interesting: 'Красивая советская архитектура с современным торговым центром'
     },
     {
       id: 9,
-      name: 'Victory Park',
-      description: 'Major war memorial park',
-      category: 'Park',
+      name: 'Парк Победы',
+      description: 'Крупный мемориальный парк',
+      category: 'Парк',
       latitude: 55.7353,
       longitude: 37.5031,
-      what_to_visit: 'WWII museum, monument, gardens',
-      why_interesting: 'Peaceful memorial space with panoramic city views'
+      what_to_visit: 'Музей ВОВ, памятник, сады',
+      why_interesting: 'Спокойное мемориальное пространство с панорамным видом на город'
     },
     {
       id: 10,
-      name: 'Gorky Park',
-      description: 'Popular public park',
-      category: 'Park',
+      name: 'Парк культуры и отдыха имени М. Горького',
+      description: 'Популярный общественный парк',
+      category: 'Парк',
       latitude: 55.7317,
       longitude: 37.5975,
-      what_to_visit: 'Walking paths, cafes, seasonal activities',
-      why_interesting: 'Green space with cultural events and attractions'
+      what_to_visit: 'Пешеходные дорожки, кафе, сезонные мероприятия',
+      why_interesting: 'Зелёное пространство с культурными мероприятиями и развлечениями'
     },
     {
       id: 11,
-      name: 'Christ the Savior Cathedral',
-      description: 'Largest Orthodox cathedral',
-      category: 'Religious',
+      name: 'Храм Христа Спасителя',
+      description: 'Крупнейший православный кафедральный собор',
+      category: 'Религиозный памятник',
       latitude: 55.7436,
       longitude: 37.5959,
-      what_to_visit: 'Interior decoration, viewing gallery',
-      why_interesting: 'Magnificent white marble cathedral overlooking Moscow river'
+      what_to_visit: 'Внутреннее убранство, смотровая галерея',
+      why_interesting: 'Великолепный белый мраморный собор с видом на реку Москву'
     },
     {
       id: 12,
-      name: 'Patriarchal Ponds',
-      description: 'Scenic urban pond',
-      category: 'Park',
+      name: 'Патриаршие пруды',
+      description: 'Живописный городской пруд',
+      category: 'Парк',
       latitude: 55.7629,
       longitude: 37.5952,
-      what_to_visit: 'Walking around the pond, benches, street cafes',
-      why_interesting: 'Quiet oasis in the city, literary significance'
+      what_to_visit: 'Прогулка вокруг пруда, скамейки, уличные кафе',
+      why_interesting: 'Тихий оазис в городе, литературное значение'
     },
     {
       id: 13,
-      name: 'Izmailovo Kremlin',
-      description: 'Reconstructed wooden kremlin',
-      category: 'Historic Site',
+      name: 'Измайловский Кремль',
+      description: 'Восстановленный деревянный кремль',
+      category: 'Исторический памятник',
       latitude: 55.7944,
       longitude: 37.7767,
-      what_to_visit: 'Museum exhibits, artisan shops, churches',
-      why_interesting: 'Unique wooden architecture and craft market'
+      what_to_visit: 'Музейные экспонаты, ремесленные лавки, церкви',
+      why_interesting: 'Уникальная деревянная архитектура и ремесленный рынок'
     },
     {
       id: 14,
-      name: 'Armoury Chamber',
-      description: 'Museum of Kremlin treasures',
-      category: 'Museum',
+      name: 'Оружейная палата',
+      description: 'Музей сокровищ Кремля',
+      category: 'Музей',
       latitude: 55.7476,
       longitude: 37.6151,
-      what_to_visit: 'Royal regalia, weapons, carriages, jewelry',
-      why_interesting: 'Priceless collection of Russian imperial artifacts'
+      what_to_visit: 'Королевские регалии, оружие, кареты, украшения',
+      why_interesting: 'Бесценная коллекция русских императорских артефактов'
     },
     {
       id: 15,
-      name: 'Novodevichy Convent',
-      description: "Historic women's convent",
-      category: 'Religious',
+      name: 'Новодевичий монастырь',
+      description: 'Исторический женский монастырь',
+      category: 'Религиозный памятник',
       latitude: 55.7353,
       longitude: 37.5535,
-      what_to_visit: 'Convent buildings, cemetery, museum',
-      why_interesting: 'Elegant white walls, 16th century fortified monastery'
+      what_to_visit: 'Монастырские здания, кладбище, музей',
+      why_interesting: 'Элегантные белые стены, монастырь XVI века'
     }
   ];
 
@@ -261,6 +261,17 @@ app.get('/api/places/:id', (req, res) => {
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+// Раздача собранного фронтенда (production)
+const distPath = path.join(__dirname, '..', 'frontend', 'dist');
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+
+  // SPA fallback: любой не-API маршрут отдаёт index.html
+  app.get(/^\/(?!api\/|health$).*/, (req, res) => {
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
 
 // Error handling
 app.use((err, req, res, next) => {

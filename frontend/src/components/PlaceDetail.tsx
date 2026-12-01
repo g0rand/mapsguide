@@ -33,6 +33,14 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose }) => {
           <p>{place.description}</p>
         </div>
 
+        {place.osm_url && (
+          <div className="detail-section">
+            <a href={place.osm_url} target="_blank" rel="noreferrer">
+              Открыть объект в OpenStreetMap
+            </a>
+          </div>
+        )}
+
         {place.what_to_visit && (
           <div className="detail-section">
             <h3>Что посетить</h3>

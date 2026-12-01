@@ -19,6 +19,7 @@ A full-stack web application for discovering landmarks and attractions around a 
 ✅ Search radius visualization on map
 ✅ Responsive UI
 ✅ Pre-populated Moscow landmarks (15+ locations)
+✅ Nearby attractions from OpenStreetMap (Overpass API)
 
 ## Project Structure
 
@@ -134,10 +135,12 @@ Open http://localhost:3000 in your browser.
 GET /api/places?lat=55.7539&lng=37.6208&radius_km=5
 ```
 
+Besides the curated Moscow list, results are fetched live from OpenStreetMap via the Overpass API. The search radius is limited to 50 km. OpenStreetMap attribution is shown in the app; results are not persistently stored.
+
 **Query Parameters:**
 - `lat` (float): Latitude (-90 to 90)
 - `lng` (float): Longitude (-180 to 180)
-- `radius_km` (float): Search radius in kilometers (0.1 to 1000)
+- `radius_km` (float): Search radius in kilometers (0.1 to 50)
 
 **Response:**
 ```json

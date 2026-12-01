@@ -110,6 +110,13 @@ function startGeolocation(): void {
 }
 
 /**
+ * Запрашивает геолокацию по требованию.
+ */
+export function requestUserGeolocation(): void {
+  startGeolocation();
+}
+
+/**
  * Запрашивает геолокацию один раз за сессию.
  * Повторный запрос не выполняется, если в sessionStorage уже стоит флаг.
  */

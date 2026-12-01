@@ -12,6 +12,7 @@ function App() {
   const [places, setPlaces] = useState<PlaceWithDistance[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [warning, setWarning] = useState<string | undefined>();
   const [selectedPlace, setSelectedPlace] = useState<PlaceWithDistance | null>(null);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
 
@@ -26,17 +27,23 @@ function App() {
   const handleSearch = async (lat: number, lng: number, radius: number) => {
     setLoading(true);
     setError(undefined);
+    setWarning(undefined);
     setPlaces([]);
 
     try {
       setSearchParams({ lat, lng, radius });
       const response = await placesAPI.search({ lat, lng, radius_km: radius });
       setPlaces(response.places);
+      setWarning(response.warning);
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to fetch places');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCenterChange = (lat: number, lng: number) => {
+    handleSearch(lat, lng, searchParams.radius);
   };
 
   // Когда геопозиция определена — переносим центр поиска на пользователя
@@ -57,11 +64,13 @@ function App() {
             loading={loading}
             initialLat={searchParams.lat}
             initialLng={searchParams.lng}
+            geoLoading={geoStatus === 'loading'}
           />
           <PlacesList
             places={places}
             loading={loading}
             error={error}
+            warning={warning}
             onSelectPlace={setSelectedPlace}
           />
         </aside>
@@ -73,6 +82,7 @@ function App() {
             radius={searchParams.radius}
             places={places}
             onMarkerClick={setSelectedPlace}
+            onCenterChange={handleCenterChange}
             userCoords={userCoords}
           />
         </main>

@@ -263,7 +263,8 @@ label {
 /* Search Form */
 .search-form {
   padding: 1.5rem;
-  border-bottom: 1px solid var(--border-light);
+  background: var(--neutral-300);
+  border-bottom: 1px solid var(--neutral-400);
 }
 
 .search-form h2 {

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "landmarks",
+    "label": "Памятники и достопримечательности",
+    "icon": "🏛️",
+    "filters": [["tourism", "attraction|viewpoint|zoo|theme_park|artwork"], ["historic", ".+"]]
+  },
+  {
+    "id": "museums",
+    "label": "Музеи и выставки",
+    "icon": "🖼️",
+    "filters": [["tourism", "museum|gallery|aquarium|planetarium"]]
+  },
+  {
+    "id": "culture",
+    "label": "Культура и досуг",
+    "icon": "🎭",
+    "filters": [
+      ["amenity", "arts_centre|theatre|cinema|library|community_centre|events_venue|conference_centre|exhibition_centre|music_venue|public_bath"],
+      ["leisure", "adult_gaming_centre|amusement_arcade|escape_game"]
+    ]
+  },
+  {
+    "id": "religious",
+    "label": "Храмы и монастыри",
+    "icon": "⛪",
+    "filters": [
+      ["amenity", "place_of_worship|monastery"],
+      ["building", "church|cathedral|chapel|mosque|synagogue|temple|monastery"]
+    ]
+  },
+  {
+    "id": "nature",
+    "label": "Парки и природа",
+    "icon": "🌳",
+    "filters": [
+      ["leisure", "park|garden|nature_reserve|dog_park"],
+      ["natural", "peak|cave_entrance|hot_spring|spring|waterfall|beach"],
+      ["tourism", "picnic_site"]
+    ]
+  },
+  {
+    "id": "sports",
+    "label": "Спорт и активный отдых",
+    "icon": "⚽",
+    "filters": [
+      ["leisure", "sports_centre|stadium|swimming_pool|fitness_centre|pitch|golf_course|ice_rink|horse_riding"],
+      ["amenity", "bicycle_rental"]
+    ]
+  },
+  {
+    "id": "recreation",
+    "label": "Развлечения и отдых",
+    "icon": "🎡",
+    "filters": [
+      ["leisure", "water_park|marina|miniature_golf|bowling_alley|slipway"],
+      ["tourism", "camp_site|caravan_site"]
+    ]
+  },
+  {
+    "id": "architecture",
+    "label": "Архитектура и интересные места",
+    "icon": "🏰",
+    "filters": [
+      ["building", "castle|manor|palace|civic|train_station|stadium|bridge|historic"],
+      ["amenity", "marketplace|fountain"],
+      ["man_made", "lighthouse|obelisk|water_tower|windmill"]
+    ]
+  }
+]

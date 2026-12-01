@@ -3,6 +3,7 @@ import cors from 'cors';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import fs from 'fs';
+import { searchAttractions } from './places.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,6 +26,7 @@ function initializeData() {
       name: 'Красная площадь',
       description: 'Историческая площадь в центре Москвы',
       category: 'Исторический памятник',
+      category_group: 'landmarks',
       latitude: 55.7539,
       longitude: 37.6208,
       what_to_visit: 'Храм Василия Блаженного, Мавзолей Ленина, Кремлёвская стена',
@@ -204,9 +206,9 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
 }
 
 // Routes
-app.get('/api/places', (req, res) => {
+app.get('/api/places', async (req, res) => {
   try {
-    const { lat, lng, radius_km } = req.query;
+    const { lat, lng, radius_km, categories } = req.query;
 
     if (!lat || !lng) {
       return res.status(400).json({
@@ -214,24 +216,63 @@ app.get('/api/places', (req, res) => {
       });
     }
 
-    const latitude = parseFloat(lat);
-    const longitude = parseFloat(lng);
-    const radius = parseFloat(radius_km) || 10;
+    const latitude = Number(lat);
+    const longitude = Number(lng);
+    const radius = Number(radius_km ?? 10);
+    if (
+      !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+      !Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
+      !Number.isFinite(radius) || radius <= 0 || radius > 50
+    ) {
+      return res.status(400).json({ error: 'Invalid coordinates or radius (maximum 50 km)' });
+    }
 
+    const selectedCategories = categories === undefined
+      ? undefined
+      : (Array.isArray(categories) ? categories : [categories]);
     const allPlaces = getPlaces();
 
-    // Filter places by distance
-    const placesWithDistance = allPlaces
+    // Existing curated Moscow entries remain available alongside live OSM results.
+    const curatedPlaces = allPlaces
       .map((place) => ({
         ...place,
+        id: String(place.id),
+        category_group: place.category_group || 'landmarks',
+        category_label: place.category_label || 'Памятники и достопримечательности',
         distance_km: calculateDistance(latitude, longitude, place.latitude, place.longitude)
       }))
       .filter((place) => place.distance_km <= radius)
-      .sort((a, b) => a.distance_km - b.distance_km);
+      .filter((place) => !selectedCategories || selectedCategories.includes(place.category_group));
+
+    let osmPlaces = [];
+    let warning;
+    try {
+      osmPlaces = await searchAttractions({
+        lat: latitude,
+        lng: longitude,
+        radiusKm: radius,
+        categories: selectedCategories,
+      });
+    } catch (error) {
+      console.error('OpenStreetMap search failed:', error.message);
+      warning = 'Не удалось загрузить новые места из OpenStreetMap. Показан сохранённый каталог.';
+    }
+
+    const curatedNames = new Set(curatedPlaces.map((place) => place.name.toLocaleLowerCase('ru')));
+    const seenNames = new Set(curatedNames);
+    const placesWithDistance = [...curatedPlaces, ...osmPlaces.filter((place) => {
+      const normalizedName = place.name.toLocaleLowerCase('ru');
+      if (seenNames.has(normalizedName)) return false;
+      seenNames.add(normalizedName);
+      return true;
+    })].sort((a, b) => a.distance_km - b.distance_km);
 
     res.json({
       places: placesWithDistance,
-      total: placesWithDistance.length
+      total: placesWithDistance.length,
+      source: 'OpenStreetMap',
+      attribution: 'Данные © участники OpenStreetMap',
+      ...(warning ? { warning } : {})
     });
   } catch (error) {
     console.error('Error in /api/places:', error);

@@ -3,10 +3,18 @@ export interface Place {
   name: string;
   description: string;
   category: string;
+  category_group?: string;
+  category_label?: string;
   latitude: number;
   longitude: number;
+  address?: string;
+  website?: string;
+  phone?: string;
+  opening_hours?: string;
+  wikipedia?: string;
   what_to_visit?: string;
   why_interesting?: string;
+  osm_url?: string;
 }
 
 export interface PlaceWithDistance extends Place {
@@ -16,6 +24,9 @@ export interface PlaceWithDistance extends Place {
 export interface PlacesResponse {
   places: PlaceWithDistance[];
   total: number;
+  source?: string;
+  attribution?: string;
+  warning?: string;
 }
 
 export interface SearchParams {

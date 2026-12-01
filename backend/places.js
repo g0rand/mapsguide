@@ -95,7 +95,8 @@ const CATEGORY_GROUP_LABELS = Object.fromEntries(
 
 function normalizeCategories(categories) {
   if (categories === undefined) return ALL_CATEGORY_IDS;
-  return categories.filter((category) => ALL_CATEGORY_IDS.includes(category));
+  const values = Array.isArray(categories) ? categories : [categories];
+  return [...new Set(values.filter((category) => ALL_CATEGORY_IDS.includes(category)))];
 }
 
 function tagMatches(tags, key, expression) {

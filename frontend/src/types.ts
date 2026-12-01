@@ -33,4 +33,5 @@ export interface SearchParams {
   lat: number;
   lng: number;
   radius_km: number;
+  categories?: string[];
 }

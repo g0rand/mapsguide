@@ -11,8 +11,26 @@ const api = axios.create({
 });
 
 export const placesAPI = {
+  categories: async (): Promise<{ categories: PlaceCategory[] }> => {
+    const response = await api.get('/place-categories');
+    return response.data;
+  },
+
   search: async (params: SearchParams): Promise<PlacesResponse> => {
-    const response = await api.get('/places', { params });
+    const response = await api.get('/places', {
+      params,
+      paramsSerializer: (searchParams) => {
+        const query = new URLSearchParams();
+        Object.entries(searchParams).forEach(([key, value]) => {
+          if (Array.isArray(value)) {
+            value.forEach((item) => query.append(key, String(item)));
+          } else if (value !== undefined && value !== null) {
+            query.append(key, String(value));
+          }
+        });
+        return query.toString();
+      },
+    });
     return response.data;
   },
 

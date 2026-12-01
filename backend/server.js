@@ -3,7 +3,11 @@ import cors from 'cors';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import fs from 'fs';
+import { createRequire } from 'node:module';
 import { searchAttractions } from './places.js';
+
+const require = createRequire(import.meta.url);
+const PLACE_CATEGORIES = require('../place-categories.json');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -205,6 +209,22 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
   return R * c;
 }
 
+const CATEGORY_GROUP_LABELS = Object.fromEntries(
+  PLACE_CATEGORIES.map(({ id, label }) => [id, label])
+);
+
+const ALL_CATEGORY_IDS = PLACE_CATEGORIES.map(({ id }) => id);
+
+function normalizeCategories(categories) {
+  if (categories === undefined) return ALL_CATEGORY_IDS;
+  const values = Array.isArray(categories) ? categories : [categories];
+  return [...new Set(values.filter((category) => ALL_CATEGORY_IDS.includes(category)))];
+}
+
+app.get('/api/place-categories', (req, res) => {
+  res.json({ categories: PLACE_CATEGORIES });
+});
+
 // Routes
 app.get('/api/places', async (req, res) => {
   try {
@@ -227,9 +247,13 @@ app.get('/api/places', async (req, res) => {
       return res.status(400).json({ error: 'Invalid coordinates or radius (maximum 50 km)' });
     }
 
-    const selectedCategories = categories === undefined
-      ? undefined
+    const requestedCategories = categories === undefined
+      ? ALL_CATEGORY_IDS
       : (Array.isArray(categories) ? categories : [categories]);
+    const selectedCategories = normalizeCategories(requestedCategories);
+    if (requestedCategories.length !== selectedCategories.length || selectedCategories.length === 0) {
+      return res.status(400).json({ error: 'Select at least one valid place category' });
+    }
     const allPlaces = getPlaces();
 
     // Existing curated Moscow entries remain available alongside live OSM results.

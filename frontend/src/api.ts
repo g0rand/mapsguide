@@ -1,7 +1,11 @@
 import axios from 'axios';
 import { PlaceCategory, PlacesResponse, SearchParams } from './types';
 
-const API_BASE = '/api';
+// Use relative path which works both in dev and production
+// In production, Railway serves frontend from same domain
+const API_BASE = process.env.NODE_ENV === 'production'
+  ? 'https://mapsguide-production.up.railway.app/api'
+  : '/api';
 
 const api = axios.create({
   baseURL: API_BASE,

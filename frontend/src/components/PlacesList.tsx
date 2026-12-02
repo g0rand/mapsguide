@@ -1,4 +1,5 @@
 import React from 'react';
+import { placeCategory } from '../placeCategory';
 import { PlaceWithDistance } from '../types';
 
 interface PlacesListProps {
@@ -48,7 +49,7 @@ export const PlacesList: React.FC<PlacesListProps> = ({
             onClick={() => onSelectPlace(place)}
           >
             <h4>{place.name}</h4>
-            <p className="category">{place.category}</p>
+            <p className="category">{placeCategory(place).label}</p>
             <p className="description">{place.description}</p>
             <p className="distance">📍 {place.distance_km.toFixed(1)} км</p>
           </div>

@@ -21,7 +21,7 @@
   border-radius: 1rem;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   z-index: 2000;
   max-height: calc(100vh - 3rem);
@@ -70,3 +70,19 @@
     height: 65%;
   }
 }
+
+.place-pin {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #26394d;
+  color: white;
+  box-shadow: 0 1px 4px #17273999;
+  font: 17px/1 "Segoe UI Emoji", sans-serif;
+}
+.place-pin:focus-visible { outline: 3px solid #006cdc; outline-offset: 2px; }
+.place-pin--nature { background: #245635; }
+.place-pin--museums, .place-pin--culture { background: #533d70; }
+.place-pin--other { background: #475569; }

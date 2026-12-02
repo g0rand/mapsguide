@@ -1,12 +1,14 @@
 import React from 'react';
+import { placeCategory } from '../placeCategory';
 import { PlaceWithDistance } from '../types';
 
 interface PlaceDetailProps {
   place: PlaceWithDistance | null;
+  onDestination: (place: PlaceWithDistance) => void;
   onClose: () => void;
 }
 
-export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose }) => {
+export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDestination }) => {
   if (!place) return null;
 
   return (
@@ -15,10 +17,11 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose }) => {
         <button className="modal-close" onClick={onClose}>×</button>
 
         <h2>{place.name}</h2>
+        <button className="btn-primary" onClick={() => onDestination(place)}>Выбрать пунктом назначения</button>
 
         <div className="detail-grid">
           <div>
-            <strong>Категория:</strong> {place.category}
+            <strong>Категория:</strong> {placeCategory(place).label}
           </div>
           <div>
             <strong>Расстояние:</strong> {place.distance_km.toFixed(1)} км

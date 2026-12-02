@@ -1,6 +1,25 @@
 import React, { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Popup, ZoomControl, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Popup, ZoomControl, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
+import categories from '../../../place-categories.json';
+import { placeCategory } from '../placeCategory';
+
+const icons = new globalThis.Map([...categories, { id: 'other', icon: '•' }].map(({ id, icon }) => [
+  id, L.divIcon({
+    className: 'place-pin place-pin--' + id,
+    html: '<span aria-hidden="true">' + icon + '</span>',
+    iconSize: [30, 30], iconAnchor: [15, 15],
+  }),
+]));
+
+function RouteLine({ points }: { points: [number, number][] }) {
+  const map = useMap();
+  useEffect(() => {
+    if (points.length) map.fitBounds(points, { padding: [24, 24] });
+  }, [points, map]);
+  return points.length ? <Polyline positions={points} interactive={false} /> : null;
+}
+
 import { UserLocationMarker } from './UserLocationMarker';
 import type { PlaceWithDistance } from '../types';
 import type { UserCoords } from '../hooks/useUserLocation';
@@ -12,6 +31,10 @@ interface MapProps {
   places: PlaceWithDistance[];
   onMarkerClick?: (place: PlaceWithDistance) => void;
   onCenterChange: (lat: number, lng: number) => void;
+  start: UserCoords | null;
+  destination: UserCoords | null;
+  route: [number, number][];
+  onPick?: (lat: number, lng: number) => void;
   userCoords?: UserCoords | null;
 }
 
@@ -47,7 +70,7 @@ export const Map: React.FC<MapProps> = ({
   places,
   onMarkerClick,
   onCenterChange,
-  userCoords = null,
+  start, destination, route, onPick, userCoords = null,
 }) => {
   return (
     <div className="map-container">
@@ -59,7 +82,7 @@ export const Map: React.FC<MapProps> = ({
         worldCopyJump
         zoomControl={false}
       >
-        <MapCenter lat={centerLat} lng={centerLng} onSelect={onCenterChange} />
+        <MapCenter lat={centerLat} lng={centerLng} onSelect={onPick || onCenterChange} />
         <ZoomControl position="bottomright" />
 
         <TileLayer
@@ -69,6 +92,9 @@ export const Map: React.FC<MapProps> = ({
 
         {/* Текущая позиция пользователя */}
         <UserLocationMarker coords={userCoords} />
+        <RouteLine points={route} />
+        {start && <CircleMarker center={start} radius={10} color="#075985" fillOpacity={0.35} interactive={false}><Tooltip permanent direction="left">Старт</Tooltip></CircleMarker>}
+        {destination && <CircleMarker center={destination} radius={8} color="green" fillOpacity={1} interactive={false}><Tooltip permanent>Назначение</Tooltip></CircleMarker>}
 
         {/* Center marker */}
         <Marker
@@ -97,20 +123,23 @@ export const Map: React.FC<MapProps> = ({
         <Circle center={[centerLat, centerLng]} radius={radius * 1000} interactive={false} />
 
         {/* Place markers */}
-        {places.map((place) => (
-          <CircleMarker
-            key={place.id}
-            center={[place.latitude, centerLng + ((((place.longitude - centerLng) + 540) % 360) - 180)]}
-            radius={5}
-            bubblingMouseEvents={false}
-            pathOptions={{ fillOpacity: 0.8, weight: 1 }}
-            eventHandlers={{
-              click: () => onMarkerClick?.(place),
-            }}
-          >
-            <Popup>{place.name}</Popup>
-          </CircleMarker>
-        ))}
+        {places.map(place => {
+          const category = placeCategory(place);
+          const label = place.name + ' — ' + category.label;
+          const select = () => onPick ? onPick(place.latitude, place.longitude) : onMarkerClick?.(place);
+          return (
+            <Marker key={place.id} icon={icons.get(category.id)} title={label} alt={label}
+              position={[place.latitude, centerLng + ((((place.longitude - centerLng) + 540) % 360) - 180)]}
+              eventHandlers={{ click: select, keypress: ({ originalEvent }) => {
+                if (originalEvent.key === 'Enter' || originalEvent.key === ' ') {
+                  originalEvent.preventDefault();
+                  select();
+                }
+              } }}>
+              <Tooltip>{label}</Tooltip>
+            </Marker>
+          );
+        })}
       </MapContainer>
     </div>
   );

@@ -5,7 +5,7 @@ import { PlacesList } from './components/PlacesList';
 import { PlaceDetail } from './components/PlaceDetail';
 import { placesAPI } from './api';
 import { PlaceWithDistance } from './types';
-import { useUserLocation } from './hooks/useUserLocation';
+import { useUserLocation, type UserCoords } from './hooks/useUserLocation';
 import './App.css';
 
 function App() {
@@ -17,9 +17,60 @@ function App() {
   const [error, setError] = useState<string | undefined>();
   const [warning, setWarning] = useState<string | undefined>();
   const [selectedPlace, setSelectedPlace] = useState<PlaceWithDistance | null>(null);
-  const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const geo = useUserLocation();
+  const [start, setStart] = useState<UserCoords | null>(null);
+  const [end, setEnd] = useState<UserCoords | null>(null);
+  const [pick, setPick] = useState<'start' | 'end' | null>(null);
+  const [line, setLine] = useState<[number, number][]>([]);
+  const [message, setMessage] = useState('');
+  const active = useRef<AbortController | null>(null);
 
-  const { status: geoStatus, coords: userCoords, error: geoError } = useUserLocation();
+  function clearRoute() {
+    active.current?.abort();
+    active.current = null;
+    setLine([]);
+    setMessage('');
+  }
+  useEffect(() => {
+    if (geo.coords) {
+      clearRoute();
+      setStart(geo.coords);
+      if (!manuallySelected.current) handleSearch(geo.coords.lat, geo.coords.lng, radius);
+    }
+  }, [geo.coords]);
+  useEffect(() => () => active.current?.abort(), []);
+
+  async function route() {
+    if (!start || !end) return;
+    clearRoute();
+    const controller = new AbortController();
+    active.current = controller;
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+    setMessage('Строим маршрут…');
+    try {
+      const url = 'https://router.project-osrm.org/route/v1/driving/' +
+        [start, end].map(p => p.lng + ',' + p.lat).join(';') +
+        '?overview=full&geometries=geojson';
+      const response = await fetch(url, { signal: controller.signal, cache: 'no-store', referrerPolicy: 'no-referrer' });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (active.current !== controller) return;
+      if (data.code === 'NoRoute' || data.code === 'NoSegment') {
+        setMessage('Маршрут по дорогам не найден. Выберите другие точки.');
+        return;
+      }
+      const points = data.routes?.[0]?.geometry?.coordinates;
+      if (data.code !== 'Ok' || !Array.isArray(points) || points.length < 2 ||
+          !points.every(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) throw new Error();
+      setLine(points.map(([lng, lat]: number[]) => [lat, lng]));
+      setMessage('Автомобильный маршрут построен.');
+    } catch {
+      if (active.current === controller) setMessage('Не удалось получить маршрут. Повторите попытку.');
+    } finally {
+      window.clearTimeout(timer);
+      if (active.current === controller) active.current = null;
+    }
+  }
 
   const [searchParams, setSearchParams] = useState({
     lat: 55.7539,
@@ -56,22 +107,27 @@ function App() {
 
   useEffect(() => {
     if (latestSearch.current === 0) handleSearch(searchParams.lat, searchParams.lng, radius);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Когда геопозиция определена — переносим центр поиска на пользователя
-  const appliedUserCoords = useRef(false);
-  useEffect(() => {
-    if (!userCoords || appliedUserCoords.current || manuallySelected.current) return;
-    appliedUserCoords.current = true;
-    handleSearch(userCoords.lat, userCoords.lng, radius);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userCoords]);
 
   return (
     <div className="app">
       <div className="container">
         <aside className="sidebar">
+          <section className="search-form" aria-label="Маршрут">
+            <h2>Автомобильный маршрут</h2>
+            <p>Старт: {start ? start.lat.toFixed(4) + ', ' + start.lng.toFixed(4) : 'не выбран'}</p>
+            <button className="btn-secondary" disabled={geo.loading} onClick={() => { setPick(null); manuallySelected.current = false; geo.request(); }}>
+              {geo.loading ? 'Определяем…' : 'Определить местоположение'}
+            </button>
+            <button className="btn-secondary" aria-pressed={pick === 'start'} onClick={() => { geo.cancel(); setPick('start'); }}>Выбрать старт на карте</button>
+            <p>Назначение: {end ? end.lat.toFixed(4) + ', ' + end.lng.toFixed(4) : 'не выбрано'}</p>
+            <button className="btn-secondary" aria-pressed={pick === 'end'} onClick={() => setPick('end')}>Выбрать назначение на карте</button>
+            {pick && <p role="status">Нажмите на карту, чтобы задать {pick === 'start' ? 'старт' : 'назначение'}.</p>}
+            {geo.error && <p role="status">{geo.error}</p>}
+            <small>При построении координаты обеих точек передаются в OSRM.</small>
+            <button className="btn-primary" disabled={!start || !end || !!pick} onClick={route}>Построить маршрут</button>
+            <p role="status">{message}</p>
+          </section>
           <SearchForm
             onSearch={handleCenterChange}
             radius={radius}
@@ -79,7 +135,7 @@ function App() {
             loading={loading}
             initialLat={searchParams.lat}
             initialLng={searchParams.lng}
-            geoLoading={geoStatus === 'loading'}
+
           />
           <PlacesList
             places={places}
@@ -99,26 +155,27 @@ function App() {
             places={places}
             onMarkerClick={setSelectedPlace}
             onCenterChange={handleCenterChange}
-            userCoords={userCoords}
+            userCoords={geo.coords}
+            start={start}
+            destination={end}
+            route={line}
+            onPick={pick ? (lat, lng) => {
+              clearRoute();
+              if (pick === 'start') setStart({ lat, lng });
+              else setEnd({ lat, lng });
+              setPick(null);
+            } : undefined}
           />
         </main>
       </div>
 
-      <PlaceDetail place={selectedPlace} onClose={() => setSelectedPlace(null)} />
+      <PlaceDetail onDestination={place => {
+        clearRoute();
+        setEnd({ lat: place.latitude, lng: place.longitude });
+        setPick(null);
+        setSelectedPlace(null);
+      }} place={selectedPlace} onClose={() => setSelectedPlace(null)} />
 
-      {!noticeDismissed && (geoStatus === 'denied' || geoStatus === 'error') && geoError && (
-        <div className="geo-notice" role="status">
-          <span className="geo-notice__text">{geoError}</span>
-          <button
-            type="button"
-            className="geo-notice__close"
-            aria-label="Закрыть уведомление"
-            onClick={() => setNoticeDismissed(true)}
-          >
-            ×
-          </button>
-        </div>
-      )}
     </div>
   );
 }

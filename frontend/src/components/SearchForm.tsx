@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { requestUserGeolocation } from '../hooks/useUserLocation';
+
 
 interface SearchFormProps {
   onSearch: (lat: number, lng: number, radius: number) => void;
@@ -8,7 +8,7 @@ interface SearchFormProps {
   onRadiusChange: (radius: number) => void;
   initialLat?: number;
   initialLng?: number;
-  geoLoading?: boolean;
+
 }
 
 export const SearchForm: React.FC<SearchFormProps> = ({
@@ -18,7 +18,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({
   onRadiusChange,
   initialLat = 55.7539,
   initialLng = 37.6208,
-  geoLoading = false,
+
 }) => {
   const [address, setAddress] = useState('');
 
@@ -53,10 +53,6 @@ export const SearchForm: React.FC<SearchFormProps> = ({
     onSearch(55.7539, 37.6208, radius);
   };
 
-  const handleRequestGeolocation = () => {
-    requestUserGeolocation();
-  };
-
   return (
     <div className="search-form">
       <h2>Поиск мест</h2>
@@ -82,14 +78,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({
         <button type="button" onClick={handleDefaultLocation} className="btn-secondary">
           Красная площадь, Москва
         </button>
-        <button 
-          type="button" 
-          onClick={handleRequestGeolocation} 
-          disabled={geoLoading}
-          className="btn-secondary"
-        >
-          {geoLoading ? 'Определение...' : '📍 Определить местоположение'}
-        </button>
+
       </div>
 
       <div className="form-group">

@@ -363,8 +363,14 @@ app.use((err, req, res, next) => {
 // Initialize and start
 initializeData();
 
-app.listen(PORT, () => {
+const onListen = () => {
   console.log(`Server running on http://127.0.0.1:${PORT}`);
   console.log(`Database: ${dataFilePath}`);
-});
+};
+
+if (process.env.MAPSGUIDE_LISTEN_HOST) {
+  app.listen(PORT, process.env.MAPSGUIDE_LISTEN_HOST, onListen);
+} else {
+  app.listen(PORT, onListen);
+}
 

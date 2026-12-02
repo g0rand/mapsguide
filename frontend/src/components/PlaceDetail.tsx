@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { placeCategory } from '../placeCategory';
 import { PlaceWithDistance } from '../types';
 
@@ -9,15 +9,39 @@ interface PlaceDetailProps {
 }
 
 export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDestination }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!place || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [place]);
+
   if (!place) return null;
+  const closeDetails = () => {
+    dialogRef.current?.close();
+    onClose();
+  };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>×</button>
+    <dialog
+      ref={dialogRef}
+      className="modal-content"
+      aria-labelledby="place-detail-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        closeDetails();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) closeDetails();
+      }}
+    >
+      <div className="modal-body">
+        <button type="button" className="modal-close" aria-label="Закрыть карточку" onClick={closeDetails}>×</button>
 
-        <h2>{place.name}</h2>
-        <button className="btn-primary" onClick={() => onDestination(place)}>Выбрать пунктом назначения</button>
+        <h2 id="place-detail-title">{place.name}</h2>
+        <button type="button" className="btn-primary" onClick={() => { dialogRef.current?.close(); onDestination(place); }}>Выбрать пунктом назначения</button>
 
         <div className="detail-grid">
           <div>
@@ -62,6 +86,6 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDest
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 };

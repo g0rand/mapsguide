@@ -18,41 +18,44 @@ export const PlacesList: React.FC<PlacesListProps> = ({
   onSelectPlace,
 }) => {
   if (loading) {
-    return <div className="places-list"><div className="loading">Загрузка мест...</div></div>;
+    return <div className="places-list"><div className="loading" role="status">Ищем места в выбранном радиусе…</div></div>;
   }
 
   if (error) {
-    return <div className="places-list"><div className="error">Ошибка: {error}</div></div>;
+    return <div className="places-list"><div className="error" role="alert">Не удалось загрузить места. Попробуйте ещё раз.</div></div>;
   }
 
   if (places.length === 0) {
     return (
       <div className="places-list">
-        {warning && <div className="error" role="status">{warning}</div>}
-        <div className="empty">Мест не найдено. Попробуйте увеличить радиус поиска или выбрать другое место.</div>
+        {warning && <div className="warning" role="status">{warning}</div>}
+        <div className="empty" role="status"><strong>Мест не найдено</strong><br />Увеличьте радиус или выберите другую точку на карте.</div>
       </div>
     );
   }
 
   return (
     <div className="places-list">
-      {warning && <div className="error" role="status">{warning}</div>}
-      <h3>Найдено {places.length} мест</h3>
-      <p style={{ padding: '0 1.5rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+      {warning && <div className="warning" role="status">{warning}</div>}
+      <h2 className="results-title">Места рядом <span role="status" aria-label={`Количество мест: ${places.length}`}>{places.length}</span></h2>
+      <p className="credits">
         Данные о местах: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© участники OpenStreetMap</a> и каталог MapsGuide
       </p>
       <div className="places-grid">
         {places.map((place) => (
-          <div
+          <button
+            type="button"
             key={place.id}
             className="place-card"
             onClick={() => onSelectPlace(place)}
           >
-            <h4>{place.name}</h4>
-            <p className="category">{placeCategory(place).label}</p>
-            <p className="description">{place.description}</p>
-            <p className="distance">📍 {place.distance_km.toFixed(1)} км</p>
-          </div>
+            <span className="place-meta">
+              <span className="category">{placeCategory(place).label}</span>
+              <span className="distance">{place.distance_km.toFixed(1)} км</span>
+            </span>
+            <span className="place-name">{place.name}</span>
+            <span className="description">{place.description}</span>
+          </button>
         ))}
       </div>
     </div>

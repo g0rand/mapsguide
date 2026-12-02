@@ -8,7 +8,8 @@ interface SearchFormProps {
   onRadiusChange: (radius: number) => void;
   initialLat?: number;
   initialLng?: number;
-
+  geoLoading: boolean;
+  onRequestGeolocation: () => void;
 }
 
 export const SearchForm: React.FC<SearchFormProps> = ({
@@ -18,10 +19,9 @@ export const SearchForm: React.FC<SearchFormProps> = ({
   onRadiusChange,
   initialLat = 55.7539,
   initialLng = 37.6208,
-
+  geoLoading,
+  onRequestGeolocation,
 }) => {
-  const [address, setAddress] = useState('');
-
   // Moscow center as default
   const [lat, setLat] = useState(initialLat);
   const [lng, setLng] = useState(initialLng);
@@ -49,42 +49,54 @@ export const SearchForm: React.FC<SearchFormProps> = ({
   const handleDefaultLocation = () => {
     setLat(55.7539);
     setLng(37.6208);
-    setAddress('Красная площадь, Москва');
     onSearch(55.7539, 37.6208, radius);
   };
 
   return (
     <div className="search-form">
-      <h2>Поиск мест</h2>
+      <h1>Поиск мест</h1>
 
       <div className="form-group">
-        <label>Локация (широта, долгота)</label>
         <div className="coords-input">
-          <input
-            type="number"
-            step="0.0001"
-            value={lat}
-            onChange={(e) => setLat(parseFloat(e.target.value))}
-            placeholder="Широта"
-          />
-          <input
-            type="number"
-            step="0.0001"
-            value={lng}
-            onChange={(e) => setLng(parseFloat(e.target.value))}
-            placeholder="Долгота"
-          />
+          <label>
+            Широта
+            <input
+              type="number"
+              step="0.0001"
+              value={Number.isNaN(lat) ? '' : lat}
+              onChange={(e) => setLat(parseFloat(e.target.value))}
+            />
+          </label>
+          <label>
+            Долгота
+            <input
+              type="number"
+              step="0.0001"
+              value={Number.isNaN(lng) ? '' : lng}
+              onChange={(e) => setLng(parseFloat(e.target.value))}
+            />
+          </label>
         </div>
-        <button type="button" onClick={handleDefaultLocation} className="btn-secondary">
-          Красная площадь, Москва
-        </button>
-
+        <div className="location-actions">
+          <button type="button" onClick={handleDefaultLocation} className="btn-secondary">
+            Красная площадь, Москва
+          </button>
+          <button
+            type="button"
+            onClick={onRequestGeolocation}
+            disabled={geoLoading}
+            className="btn-secondary"
+          >
+            {geoLoading ? 'Определяем…' : 'Моё местоположение'}
+          </button>
+        </div>
       </div>
 
       <div className="form-group">
-        <label>Радиус поиска: {radius} км</label>
+        <label className="radius-label" htmlFor="search-radius">Радиус поиска <span>{radius} км</span></label>
         <input
           type="range"
+          id="search-radius"
           min="0.5"
           max="50"
           step="0.5"
@@ -105,7 +117,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({
         disabled={loading}
         className="btn-primary"
       >
-        {loading ? 'Поиск...' : 'Найти'}
+        {loading ? 'Ищем места…' : 'Найти места'}
       </button>
     </div>
   );

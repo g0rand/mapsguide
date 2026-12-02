@@ -348,3 +348,24 @@ MIT
 ---
 
 **Created with ❤️ for exploring the world**
+
+## Мировой каталог
+
+`npm start` запускает Node.js API. Оно читает входящий в проект каталог
+`data/world-places.json.gz`: 712 165 отобранных записей GeoNames из 249 стран
+и территорий. Поиск по радиусу работает по этому файлу даже при недоступности
+Overpass. Обновление GeoNames не меняет карточки в `places.json`.
+
+Данные [GeoNames](https://www.geonames.org/) распространяются по
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). В каталоге сохранены
+выбранные категории, названия, координаты, идентификаторы и коды стран из
+[мировой выгрузки](https://download.geonames.org/export/dump/). Названия категорий
+переведены. Дополнительные результаты [OpenStreetMap](https://www.openstreetmap.org/copyright)
+запрашиваются через Overpass.
+
+Для обновления скачайте `allCountries.zip` и выполните
+`python scripts/import-geonames.py путь/к/allCountries.zip`. После обновления
+перезапустите API.
+
+На карте нажмите на нужную точку или перетащите маркер центра. Ползунок меняет
+радиус окружности, после отпускания ползунка выполняется поиск.

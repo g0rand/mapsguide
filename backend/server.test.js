@@ -29,9 +29,14 @@ async function getAvailablePort() {
 
 test('places API validates input and returns live OpenStreetMap attractions', async (t) => {
   let overpassRequests = 0;
+  let overpassUnavailable = false;
   const overpassServer = createServer((request, response) => {
     overpassRequests += 1;
     request.resume();
+    if (overpassUnavailable) {
+      response.writeHead(503).end();
+      return;
+    }
     response.writeHead(200, { 'Content-Type': 'application/json' });
     response.end(JSON.stringify(overpassFixture));
   });
@@ -83,4 +88,16 @@ test('places API validates input and returns live OpenStreetMap attractions', as
   assert.match(data.attribution, /OpenStreetMap/);
   assert.equal(data.total, data.places.length);
   assert.equal(overpassRequests, 1);
+
+  overpassUnavailable = true;
+  const paris = await fetch(
+    `http://127.0.0.1:${backendPort}/api/places?lat=48.8584&lng=2.2945&radius_km=5&categories=architecture`
+  );
+  assert.equal(paris.status, 200);
+  const local = await paris.json();
+  assert.ok(local.warning);
+  assert.ok(local.places.some((place) => place.name === 'Petit Palais'));
+  assert.ok(local.places.every((place) => place.source === 'GeoNames' && place.category_group === 'architecture' && place.distance_km <= 5));
+  const detail = await fetch(`http://127.0.0.1:${backendPort}/api/places/${local.places[0].id}`);
+  assert.equal((await detail.json()).name, local.places[0].name);
 });

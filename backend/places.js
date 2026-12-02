@@ -123,7 +123,7 @@ const QUERY = (lat, lng, radiusMeters, selectedGroups) => {
   );
 
   return `
-[out:json][timeout:25];
+[out:json][timeout:4];
 (
 ${selectors.join('\n')}
 );
@@ -220,7 +220,7 @@ export async function searchAttractions({ lat, lng, radiusKm, categories, fetchI
           Accept: 'application/json',
         },
         body: `data=${encodeURIComponent(query)}`,
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(2500),
       });
 
       if (!response.ok) {

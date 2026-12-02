@@ -11,11 +11,9 @@ COPY frontend/package*.json ./frontend/
 RUN npm install --prefix backend
 RUN npm install --prefix frontend
 
-# Build frontend
-RUN npm run build --prefix frontend
-
-# Copy app files
+# Copy app files and build frontend
 COPY . .
+RUN npm run build --prefix frontend
 
 # Expose port
 EXPOSE 3001

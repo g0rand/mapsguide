@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import fs from 'fs';
 import { createRequire } from 'node:module';
+import { getWorldPlace, nearbyWorldPlaces } from './world-places.js';
 import { searchAttractions } from './places.js';
 
 const require = createRequire(import.meta.url);
@@ -205,7 +206,7 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
       Math.cos((lat2 * Math.PI) / 180) *
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const c = 2 * Math.asin(Math.sqrt(Math.min(1, a)));
   return R * c;
 }
 
@@ -262,7 +263,7 @@ app.get('/api/places', async (req, res) => {
         ...place,
         id: String(place.id),
         category_group: place.category_group || 'landmarks',
-        category_label: place.category_label || 'Памятники и достопримечательности',
+        category_label: place.category_label || CATEGORY_GROUP_LABELS[place.category_group || 'landmarks'],
         distance_km: calculateDistance(latitude, longitude, place.latitude, place.longitude)
       }))
       .filter((place) => place.distance_km <= radius)
@@ -279,23 +280,38 @@ app.get('/api/places', async (req, res) => {
       });
     } catch (error) {
       console.error('OpenStreetMap search failed:', error.message);
-      warning = 'Не удалось загрузить новые места из OpenStreetMap. Показан сохранённый каталог.';
+      warning = 'Не удалось загрузить новые места из OpenStreetMap. Показаны встроенные карточки и каталог GeoNames.';
     }
 
-    const curatedNames = new Set(curatedPlaces.map((place) => place.name.toLocaleLowerCase('ru')));
-    const seenNames = new Set(curatedNames);
-    const placesWithDistance = [...curatedPlaces, ...osmPlaces.filter((place) => {
-      const normalizedName = place.name.toLocaleLowerCase('ru');
-      if (seenNames.has(normalizedName)) return false;
-      seenNames.add(normalizedName);
-      return true;
-    })].sort((a, b) => a.distance_km - b.distance_km);
+    const worldPlaces = [];
+    for (const place of nearbyWorldPlaces(latitude, longitude, radius, calculateDistance)) {
+      if (!selectedCategories.includes(place.category_group)) continue;
+      worldPlaces.push({
+        ...place,
+        category_label: CATEGORY_GROUP_LABELS[place.category_group],
+        distance_km: calculateDistance(latitude, longitude, place.latitude, place.longitude),
+      });
+    }
+    const byName = new Map();
+    const placesWithDistance = [];
+    for (const place of [...curatedPlaces, ...osmPlaces, ...worldPlaces]) {
+      const name = place.name.toLocaleLowerCase('ru').replace(/ё/g, 'е')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const matches = byName.get(name) ?? [];
+      if (matches.some((existing) =>
+        calculateDistance(existing.latitude, existing.longitude, place.latitude, place.longitude) < 0.25
+      )) continue;
+      matches.push(place);
+      byName.set(name, matches);
+      placesWithDistance.push(place);
+    }
+    placesWithDistance.sort((a, b) => a.distance_km - b.distance_km);
 
     res.json({
       places: placesWithDistance,
       total: placesWithDistance.length,
       source: 'OpenStreetMap',
-      attribution: 'Данные © участники OpenStreetMap',
+      attribution: 'Данные © участники OpenStreetMap и GeoNames (CC BY 4.0)',
       ...(warning ? { warning } : {})
     });
   } catch (error) {
@@ -310,7 +326,7 @@ app.get('/api/places/:id', (req, res) => {
     const placeId = parseInt(id);
 
     const places = getPlaces();
-    const place = places.find((p) => p.id === placeId);
+    const place = getWorldPlace(id) ?? places.find((p) => p.id === placeId);
 
     if (!place) {
       return res.status(404).json({ error: 'Place not found' });

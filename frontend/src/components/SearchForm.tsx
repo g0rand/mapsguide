@@ -4,6 +4,8 @@ import { requestUserGeolocation } from '../hooks/useUserLocation';
 interface SearchFormProps {
   onSearch: (lat: number, lng: number, radius: number) => void;
   loading: boolean;
+  radius: number;
+  onRadiusChange: (radius: number) => void;
   initialLat?: number;
   initialLng?: number;
   geoLoading?: boolean;
@@ -12,12 +14,13 @@ interface SearchFormProps {
 export const SearchForm: React.FC<SearchFormProps> = ({
   onSearch,
   loading,
+  radius,
+  onRadiusChange,
   initialLat = 55.7539,
   initialLng = 37.6208,
   geoLoading = false,
 }) => {
   const [address, setAddress] = useState('');
-  const [radius, setRadius] = useState(5);
 
   // Moscow center as default
   const [lat, setLat] = useState(initialLat);
@@ -30,19 +33,17 @@ export const SearchForm: React.FC<SearchFormProps> = ({
   }, [initialLat, initialLng]);
 
   const handleSearch = () => {
-    if (lat && lng && radius) {
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
       onSearch(lat, lng, radius);
     }
   };
 
   const handleRadiusChange = (newRadius: number) => {
-    setRadius(newRadius);
+    onRadiusChange(newRadius);
   };
 
   const handleRadiusEnd = () => {
-    if (lat && lng) {
-      onSearch(lat, lng, radius);
-    }
+    handleSearch();
   };
 
   const handleDefaultLocation = () => {
@@ -100,8 +101,13 @@ export const SearchForm: React.FC<SearchFormProps> = ({
           step="0.5"
           value={radius}
           onChange={(e) => handleRadiusChange(parseFloat(e.target.value))}
-          onMouseUp={handleRadiusEnd}
-          onTouchEnd={handleRadiusEnd}
+          aria-label="Радиус поиска в километрах"
+          onPointerUp={handleRadiusEnd}
+          onKeyUp={(e) => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+              handleRadiusEnd();
+            }
+          }}
         />
       </div>
 

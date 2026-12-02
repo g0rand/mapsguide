@@ -1,16 +1,17 @@
-import React, { useState, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, Circle, Popup, ZoomControl, AttributionControl, useMapEvents } from 'react-leaflet';
+import React, { useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Popup, ZoomControl, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { UserLocationMarker } from './UserLocationMarker';
+import type { PlaceWithDistance } from '../types';
 import type { UserCoords } from '../hooks/useUserLocation';
 
 interface MapProps {
   centerLat: number;
   centerLng: number;
   radius: number;
-  places: Array<{ id: string; name: string; latitude: number; longitude: number }>;
-  onMarkerClick?: (place: any) => void;
-  onCenterChange?: (lat: number, lng: number) => void;
+  places: PlaceWithDistance[];
+  onMarkerClick?: (place: PlaceWithDistance) => void;
+  onCenterChange: (lat: number, lng: number) => void;
   userCoords?: UserCoords | null;
 }
 
@@ -24,6 +25,21 @@ L.Icon.Default.mergeOptions({
     'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
 });
 
+function MapCenter({
+  lat, lng, onSelect,
+}: UserCoords & { onSelect: MapProps['onCenterChange'] }) {
+  const map = useMapEvents({
+    click: ({ latlng }) => {
+      const wrapped = latlng.wrap();
+      onSelect(wrapped.lat, wrapped.lng);
+    },
+  });
+  useEffect(() => {
+    map.panTo([lat, lng], { animate: false });
+  }, [map, lat, lng]);
+  return null;
+}
+
 export const Map: React.FC<MapProps> = ({
   centerLat,
   centerLng,
@@ -33,103 +49,67 @@ export const Map: React.FC<MapProps> = ({
   onCenterChange,
   userCoords = null,
 }) => {
-  const [center, setCenter] = useState<[number, number]>([centerLat, centerLng]);
-  const [isDragging, setIsDragging] = useState(false);
-  const markerRef = useRef(null);
-
-  // Update center when props change
-  React.useEffect(() => {
-    setCenter([centerLat, centerLng]);
-  }, [centerLat, centerLng]);
-
-  const handleMapClick = (e: any) => {
-    const { lat, lng } = e.latlng;
-    setCenter([lat, lng]);
-    onCenterChange?.(lat, lng);
-  };
-
-  const handleMarkerDragStart = () => {
-    setIsDragging(true);
-  };
-
-  const handleMarkerDragEnd = () => {
-    setIsDragging(false);
-    if (markerRef.current) {
-      const { lat, lng } = (markerRef.current as any).getLatLng();
-      setCenter([lat, lng]);
-      onCenterChange?.(lat, lng);
-    }
-  };
-
-  // Red icon for search center marker
-  const redIcon = new L.Icon({
-    iconUrl:
-      'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-    shadowUrl:
-      'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  });
-
-  // Component to handle map clicks
-  const MapClickHandler: React.FC<{ onMapClick: (e: any) => void }> = ({ onMapClick }) => {
-    useMapEvents({
-      click: onMapClick,
-    });
-    return null;
-  };
   return (
     <div className="map-container">
       <MapContainer
-        center={center}
+        center={[centerLat, centerLng]}
         zoom={13}
         style={{ height: '100%', width: '100%' }}
-        attributionControl={false}
+        preferCanvas
+        worldCopyJump
         zoomControl={false}
       >
+        <MapCenter lat={centerLat} lng={centerLng} onSelect={onCenterChange} />
         <ZoomControl position="bottomright" />
-        <AttributionControl prefix={false} />
 
         <TileLayer
+          attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
         />
-
-        <MapClickHandler onMapClick={handleMapClick} />
 
         {/* Текущая позиция пользователя */}
         <UserLocationMarker coords={userCoords} />
 
-        {/* Center marker - red and draggable */}
-        <Marker 
-          position={center}
-          icon={redIcon}
-          draggable={true}
-          ref={markerRef}
+        {/* Center marker */}
+        <Marker
+          position={[centerLat, centerLng]}
+          icon={new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41],
+          })}
+          draggable
+          zIndexOffset={1000}
           eventHandlers={{
-            dragstart: handleMarkerDragStart,
-            dragend: handleMarkerDragEnd,
+            dragend: ({ target }) => {
+              const point = target.getLatLng().wrap();
+              onCenterChange(point.lat, point.lng);
+            },
           }}
         >
           <Popup>Центр поиска</Popup>
         </Marker>
 
         {/* Search radius circle */}
-        <Circle key={`circle-${radius}`} center={center} radius={radius * 1000} />
+        <Circle center={[centerLat, centerLng]} radius={radius * 1000} interactive={false} />
 
         {/* Place markers */}
         {places.map((place) => (
-          <Marker
+          <CircleMarker
             key={place.id}
-            position={[place.latitude, place.longitude]}
+            center={[place.latitude, centerLng + ((((place.longitude - centerLng) + 540) % 360) - 180)]}
+            radius={5}
+            bubblingMouseEvents={false}
+            pathOptions={{ fillOpacity: 0.8, weight: 1 }}
             eventHandlers={{
               click: () => onMarkerClick?.(place),
             }}
           >
             <Popup>{place.name}</Popup>
-          </Marker>
+          </CircleMarker>
         ))}
       </MapContainer>
     </div>

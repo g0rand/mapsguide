@@ -22,6 +22,8 @@ export interface Place {
   what_to_visit?: string;
   why_interesting?: string;
   osm_url?: string;
+  source?: string;
+  source_url?: string;
 }
 
 export interface PlaceWithDistance extends Place {

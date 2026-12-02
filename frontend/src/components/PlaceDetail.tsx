@@ -41,6 +41,10 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose }) => {
           </div>
         )}
 
+        {place.source_url && (
+          <p><a href={place.source_url} target="_blank" rel="noreferrer">Карточка в {place.source}</a></p>
+        )}
+
         {place.what_to_visit && (
           <div className="detail-section">
             <h3>Что посетить</h3>

@@ -2,11 +2,19 @@
 
 A full-stack web application for discovering landmarks and attractions around a selected location on a map.
 
+## 🚀 Deploy Now
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/g0rand/mapsguide)
+
+Just click the button above to deploy! No setup required. 🎉
+
+---
+
 ## Tech Stack
 
 - **Frontend**: React 18 + TypeScript + Vite
-- **Backend**: Rust (Axum framework)
-- **Database**: PostgreSQL
+- **Backend**: Node.js + Express
+- **Database**: JSON (places.json)
 - **Map**: React-Leaflet + OpenStreetMap
 - **Geospatial**: Haversine formula for distance calculations
 

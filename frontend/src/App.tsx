@@ -3,6 +3,7 @@ import { SearchForm } from './components/SearchForm';
 import { Map } from './components/Map';
 import { PlacesList } from './components/PlacesList';
 import { PlaceDetail } from './components/PlaceDetail';
+import { MuseumChallenges } from './components/MuseumChallenges';
 import { WalkRecommendations } from './components/WalkRecommendations';
 import { placesAPI } from './api';
 import { PlaceWithDistance } from './types';
@@ -18,7 +19,7 @@ function App() {
   const [error, setError] = useState<string | undefined>();
   const [warning, setWarning] = useState<string | undefined>();
   const [selectedPlace, setSelectedPlace] = useState<PlaceWithDistance | null>(null);
-  const [showWalk, setShowWalk] = useState(false);
+  const [section, setSection] = useState<'search' | 'walk' | 'museums'>('search');
   const routePanel = useRef<HTMLDetailsElement>(null);
   const geo = useUserLocation();
   const [start, setStart] = useState<UserCoords | null>(null);
@@ -144,10 +145,11 @@ function App() {
 
         <section className="search-panel" aria-label="Поиск мест">
           <nav className="walk-switch" aria-label="Разделы поиска">
-            <button type="button" className="btn-secondary" aria-pressed={!showWalk} onClick={() => setShowWalk(false)}>Поиск</button>
-            <button type="button" className="btn-secondary" aria-pressed={showWalk} onClick={() => setShowWalk(true)}>Прогулка под тебя</button>
+            <button type="button" className="btn-secondary" aria-pressed={section === 'search'} onClick={() => setSection('search')}>Поиск</button>
+            <button type="button" className="btn-secondary" aria-pressed={section === 'walk'} onClick={() => setSection('walk')}>Прогулка под тебя</button>
+            <button type="button" className="btn-secondary" aria-pressed={section === 'museums'} onClick={() => setSection('museums')}>Музейные челленджи</button>
           </nav>
-          <div hidden={showWalk}>
+          <div hidden={section !== 'search'}>
             <SearchForm
               onSearch={handleCenterChange}
               radius={radius}
@@ -177,16 +179,17 @@ function App() {
           </details>
           {geo.error && <p className="location-error" role="status">{geo.error}</p>}
         </section>
-        <section className="results-panel" aria-label={showWalk ? "Рекомендации" : "Результаты поиска"}>
-          {!showWalk && <PlacesList
+        <section className="results-panel" aria-label={section === 'search' ? 'Результаты поиска' : undefined}>
+          {section === 'search' && <PlacesList
             places={places}
             loading={loading}
             error={error}
             warning={warning}
             onSelectPlace={setSelectedPlace}
           />}
-          <WalkRecommendations hidden={!showWalk} places={places} loading={loading} error={error} warning={warning} onSelectPlace={setSelectedPlace} />
-          <p className="credits">Данные о местах: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+          <WalkRecommendations hidden={section !== 'walk'} places={places} loading={loading} error={error} warning={warning} onSelectPlace={setSelectedPlace} />
+          {section === 'museums' && <MuseumChallenges />}
+          {section !== 'museums' && <p className="credits">Данные о местах: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>}
         </section>
       </div>
 

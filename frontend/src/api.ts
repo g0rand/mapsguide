@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { PlacesResponse, SearchParams } from './types';
+import { PlaceCategory, PlacesResponse, SearchParams } from './types';
 
 const API_BASE = '/api';
 

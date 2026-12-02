@@ -1,3 +1,10 @@
+export interface PlaceCategory {
+  id: string;
+  label: string;
+  icon: string;
+  filters: Array<[string, string]>;
+}
+
 export interface Place {
   id: string;
   name: string;

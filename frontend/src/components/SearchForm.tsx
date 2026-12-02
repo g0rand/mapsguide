@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-
+import type { MapPanel } from './MapTools';
 
 interface SearchFormProps {
   onSearch: (lat: number, lng: number, radius: number) => void;
@@ -10,6 +10,7 @@ interface SearchFormProps {
   initialLng?: number;
   geoLoading: boolean;
   onRequestGeolocation: () => void;
+  activePanel: MapPanel | null;
 }
 
 export const SearchForm: React.FC<SearchFormProps> = ({
@@ -21,6 +22,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({
   initialLng = 37.6208,
   geoLoading,
   onRequestGeolocation,
+  activePanel,
 }) => {
   // Moscow center as default
   const [lat, setLat] = useState(initialLat);
@@ -46,79 +48,81 @@ export const SearchForm: React.FC<SearchFormProps> = ({
     handleSearch();
   };
 
-  const handleDefaultLocation = () => {
-    setLat(55.7539);
-    setLng(37.6208);
-    onSearch(55.7539, 37.6208, radius);
-  };
-
   return (
-    <div className="search-form">
-      <h1>Поиск мест</h1>
-
-      <div className="form-group">
-        <div className="coords-input">
-          <label>
-            Широта
-            <input
-              type="number"
-              step="0.0001"
-              value={Number.isNaN(lat) ? '' : lat}
-              onChange={(e) => setLat(parseFloat(e.target.value))}
-            />
-          </label>
-          <label>
-            Долгота
-            <input
-              type="number"
-              step="0.0001"
-              value={Number.isNaN(lng) ? '' : lng}
-              onChange={(e) => setLng(parseFloat(e.target.value))}
-            />
-          </label>
-        </div>
-        <div className="location-actions">
-          <button type="button" onClick={handleDefaultLocation} className="btn-secondary">
-            Красная площадь, Москва
-          </button>
-          <button
-            type="button"
-            onClick={onRequestGeolocation}
-            disabled={geoLoading}
-            className="btn-secondary"
-          >
-            {geoLoading ? 'Определяем…' : 'Моё местоположение'}
-          </button>
-        </div>
-      </div>
-
-      <div className="form-group">
-        <label className="radius-label" htmlFor="search-radius">Радиус поиска <span>{radius} км</span></label>
-        <input
-          type="range"
-          id="search-radius"
-          min="0.5"
-          max="50"
-          step="0.5"
-          value={radius}
-          onChange={(e) => handleRadiusChange(parseFloat(e.target.value))}
-          aria-label="Радиус поиска в километрах"
-          onPointerUp={handleRadiusEnd}
-          onKeyUp={(e) => {
-            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
-              handleRadiusEnd();
-            }
-          }}
-        />
-      </div>
-
-      <button
-        onClick={handleSearch}
-        disabled={loading}
-        className="btn-primary"
+    <>
+      <section
+        className="search-panel"
+        id="map-panel-search"
+        aria-labelledby="map-tool-search"
+        hidden={activePanel !== 'search'}
       >
-        {loading ? 'Ищем места…' : 'Найти места'}
-      </button>
-    </div>
+        <div className="search-form">
+          <h1>Поиск мест</h1>
+          <div className="form-group">
+            <div className="coords-input">
+              <label>
+                Широта
+                <input
+                  type="number"
+                  step="0.0001"
+                  value={Number.isNaN(lat) ? '' : lat}
+                  onChange={(e) => setLat(parseFloat(e.target.value))}
+                />
+              </label>
+              <label>
+                Долгота
+                <input
+                  type="number"
+                  step="0.0001"
+                  value={Number.isNaN(lng) ? '' : lng}
+                  onChange={(e) => setLng(parseFloat(e.target.value))}
+                />
+              </label>
+            </div>
+            <div className="location-actions">
+              <button
+                type="button"
+                onClick={onRequestGeolocation}
+                disabled={geoLoading}
+                className="btn-secondary"
+              >
+                {geoLoading ? 'Определяем…' : 'Моё местоположение'}
+              </button>
+            </div>
+          </div>
+          <button onClick={handleSearch} disabled={loading} className="btn-primary">
+            {loading ? 'Ищем места…' : 'Найти места'}
+          </button>
+        </div>
+      </section>
+      <section
+        className="search-panel"
+        id="map-panel-filters"
+        aria-labelledby="map-tool-filters"
+        hidden={activePanel !== 'filters'}
+      >
+        <div className="search-form">
+          <div className="form-group">
+            <label className="radius-label" htmlFor="search-radius">Радиус поиска <span>{radius} км</span></label>
+            <input
+              type="range"
+              id="search-radius"
+              min="0.5"
+              max="50"
+              step="0.5"
+              value={radius}
+              onChange={(e) => handleRadiusChange(parseFloat(e.target.value))}
+              aria-label="Радиус поиска в километрах"
+              onPointerUp={handleRadiusEnd}
+              onKeyUp={(e) => {
+                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+                  handleRadiusEnd();
+                }
+              }}
+            />
+          </div>
+        </div>
+      </section>
+    </>
   );
 };

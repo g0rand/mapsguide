@@ -1,0 +1,136 @@
+.container.map-workspace {
+  position: relative;
+  grid-template: "tools map" minmax(0, 1fr) / auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  --map-gap: .75rem;
+  --map-inset: .75rem;
+  --tools-size: 3.5rem;
+  gap: var(--map-gap);
+  padding: var(--map-inset);
+}
+
+.map-tools {
+  grid-area: tools;
+  align-self: start;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: .3125rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: var(--surface);
+}
+
+.map-tools__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: .6rem;
+  background: transparent;
+  color: var(--ink);
+}
+
+.map-tools__button[aria-expanded="true"],
+.map-tools__button:hover {
+  background: var(--accent-light);
+  color: var(--accent-ink);
+}
+
+.map-tools__hint {
+  display: none;
+  position: absolute;
+  inset-inline-start: calc(100% + .65rem);
+  padding: .3rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .8125rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-tools__button:focus-visible .map-tools__hint {
+  display: block;
+}
+
+@media (hover: hover) {
+  .map-tools__button:hover .map-tools__hint {
+    display: block;
+  }
+}
+
+.map-panels {
+  position: absolute;
+  inset-block: var(--map-inset);
+  inset-inline-start: calc(var(--map-inset) + var(--tools-size) + var(--map-gap));
+  width: min(24rem, calc(100% - var(--tools-size) - var(--map-gap) - 2 * var(--map-inset)));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.map-panels > section {
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  box-shadow: 0 6px 24px #14291e30;
+}
+
+@media (max-width: 46rem), (max-height: 17rem) {
+  .container.map-workspace {
+    grid-template: "map" minmax(0, 1fr) "tools" auto / minmax(0, 1fr);
+    --map-gap: .5rem;
+    --map-inset: .5rem;
+  }
+
+  .map-tools {
+    flex-direction: row;
+    justify-content: center;
+    justify-self: center;
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+
+  .map-tools__hint {
+    inset-inline-start: 50%;
+    bottom: calc(100% + .65rem);
+    transform: translateX(-50%);
+  }
+
+  .map-panels {
+    justify-content: flex-end;
+    inset-inline: var(--map-inset);
+    inset-block-start: max(var(--map-inset), 24dvh);
+    inset-block-end: calc(var(--map-inset) + var(--tools-size) + var(--map-gap) + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+}
+
+.map-panels > section[hidden] { display: none; }
+
+.map-status {
+  position: absolute;
+  inset-inline-end: 1rem;
+  inset-block-start: 1rem;
+  z-index: 4;
+  max-width: min(22rem, 75vw);
+  padding: .5rem;
+  background: var(--surface);
+}
+
+@media (max-width: 46rem), (max-height: 17rem) {
+  .map-tools { max-width: 100%; gap: .125rem; }
+  .map-tools__button { width: clamp(2rem, 12vw, 2.75rem); }
+  .map-tools__button:first-child .map-tools__hint { inset-inline-start: 0; transform: none; }
+  .map-tools__button:last-child .map-tools__hint { inset-inline-start: auto; inset-inline-end: 0; transform: none; }
+}

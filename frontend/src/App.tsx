@@ -8,7 +8,9 @@ import { WalkRecommendations } from './components/WalkRecommendations';
 import { placesAPI } from './api';
 import { PlaceWithDistance } from './types';
 import { useUserLocation, type UserCoords } from './hooks/useUserLocation';
+import { MapTools, type MapPanel } from './components/MapTools';
 import './App.css';
+import './MapTools.css';
 
 function App() {
   const latestSearch = useRef(0);
@@ -19,8 +21,19 @@ function App() {
   const [error, setError] = useState<string | undefined>();
   const [warning, setWarning] = useState<string | undefined>();
   const [selectedPlace, setSelectedPlace] = useState<PlaceWithDistance | null>(null);
-  const [section, setSection] = useState<'search' | 'walk' | 'museums'>('search');
-  const routePanel = useRef<HTMLDetailsElement>(null);
+  const [activePanel, setActivePanel] = useState<MapPanel | null>(null);
+  const routeHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (!activePanel) return;
+    function closePanel(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+      setActivePanel(null);
+      document.getElementById('map-tool-' + activePanel)?.focus();
+    }
+    window.addEventListener('keydown', closePanel);
+    return () => window.removeEventListener('keydown', closePanel);
+  }, [activePanel]);
   const geo = useUserLocation();
   const [start, setStart] = useState<UserCoords | null>(null);
   const [end, setEnd] = useState<UserCoords | null>(null);
@@ -119,9 +132,14 @@ function App() {
     if (latestSearch.current === 0) handleSearch(searchParams.lat, searchParams.lng, radius);
   }, []);
 
+  useEffect(() => {
+    if (activePanel === 'route') routeHeading.current?.focus();
+  }, [activePanel]);
+
   return (
     <div className="app">
-      <div className="container">
+      <div className="container map-workspace">
+        <MapTools activePanel={activePanel} onToggle={panel => setActivePanel(current => current === panel ? null : panel)} />
         <main className="main" aria-label="Карта мест">
           <Map
             centerLat={searchParams.lat}
@@ -143,26 +161,23 @@ function App() {
           />
         </main>
 
-        <section className="search-panel" aria-label="Поиск мест">
-          <nav className="walk-switch" aria-label="Разделы поиска">
-            <button type="button" className="btn-secondary" aria-pressed={section === 'search'} onClick={() => setSection('search')}>Поиск</button>
-            <button type="button" className="btn-secondary" aria-pressed={section === 'walk'} onClick={() => setSection('walk')}>Прогулка под тебя</button>
-            <button type="button" className="btn-secondary" aria-pressed={section === 'museums'} onClick={() => setSection('museums')}>Музейные челленджи</button>
-          </nav>
-          <div hidden={section !== 'search'}>
-            <SearchForm
-              onSearch={handleCenterChange}
-              radius={radius}
-              onRadiusChange={setRadius}
-              loading={loading}
-              initialLat={searchParams.lat}
-              initialLng={searchParams.lng}
-              geoLoading={geo.loading}
-              onRequestGeolocation={requestLocation}
-            />
-          </div>
-          <details className="route-panel" ref={routePanel}>
-            <summary>Автомобильный маршрут</summary>
+        <div className="map-panels">
+          <SearchForm
+            onSearch={(lat, lng, nextRadius) => {
+              handleCenterChange(lat, lng, nextRadius);
+              if (activePanel === 'search') setActivePanel('results');
+            }}
+            radius={radius}
+            onRadiusChange={setRadius}
+            loading={loading}
+            initialLat={searchParams.lat}
+            initialLng={searchParams.lng}
+            geoLoading={geo.loading}
+            onRequestGeolocation={requestLocation}
+            activePanel={activePanel}
+          />
+          <section className="search-panel" id="map-panel-route" aria-labelledby="map-tool-route" hidden={activePanel !== 'route'}>
+            <h2 ref={routeHeading} tabIndex={-1}>Автомобильный маршрут</h2>
             <div className="search-form">
               <p>Старт: {start ? start.lat.toFixed(4) + ', ' + start.lng.toFixed(4) : 'не выбран'}</p>
               <button className="btn-secondary" disabled={geo.loading} onClick={requestLocation}>
@@ -176,29 +191,26 @@ function App() {
               <button className="btn-primary" disabled={!start || !end || !!pick} onClick={route}>Построить маршрут</button>
               <p role="status">{message}</p>
             </div>
-          </details>
-          {geo.error && <p className="location-error" role="status">{geo.error}</p>}
-        </section>
-        <section className="results-panel" aria-label={section === 'search' ? 'Результаты поиска' : undefined}>
-          {section === 'search' && <PlacesList
-            places={places}
-            loading={loading}
-            error={error}
-            warning={warning}
-            onSelectPlace={setSelectedPlace}
-          />}
-          <WalkRecommendations hidden={section !== 'walk'} places={places} loading={loading} error={error} warning={warning} onSelectPlace={setSelectedPlace} />
-          {section === 'museums' && <MuseumChallenges />}
-          {section !== 'museums' && <p className="credits">Данные о местах: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>}
-        </section>
+          </section>
+          <section className="results-panel" id="map-panel-results" aria-labelledby="map-tool-results" hidden={activePanel !== 'results'}>
+            <PlacesList places={places} loading={loading} error={error} warning={warning} onSelectPlace={setSelectedPlace} />
+          </section>
+          <section className="results-panel" id="map-panel-walk" aria-labelledby="map-tool-walk" hidden={activePanel !== 'walk'}>
+            <WalkRecommendations hidden={activePanel !== 'walk'} places={places} loading={loading} error={error} warning={warning} onSelectPlace={setSelectedPlace} />
+          </section>
+          <section className="results-panel" id="map-panel-museums" aria-labelledby="map-tool-museums" hidden={activePanel !== 'museums'}>
+            <MuseumChallenges />
+          </section>
+          <section className="results-panel" id="map-panel-credits" aria-labelledby="map-tool-credits" hidden={activePanel !== 'credits'}>
+            <p className="credits">Данные о местах: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+          </section>
+        </div>
+        {geo.error && <p className="location-error map-status" role="status">{geo.error}</p>}
       </div>
 
       <PlaceDetail onDestination={place => {
         clearRoute();
-        if (routePanel.current) {
-          routePanel.current.open = true;
-          routePanel.current.querySelector('summary')?.focus();
-        }
+        setActivePanel('route');
         setEnd({ lat: place.latitude, lng: place.longitude });
         setPick(null);
         setSelectedPlace(null);

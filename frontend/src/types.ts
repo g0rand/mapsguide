@@ -24,6 +24,14 @@ export interface Place {
   osm_url?: string;
   source?: string;
   source_url?: string;
+  localization?: {
+    original_name: string;
+    original_description: string | null;
+    name_method: 'source' | 'original' | 'transliteration';
+    name_source?: string;
+    description_method: 'source' | 'category_location';
+    description_source?: string;
+  };
 }
 
 export interface PlaceWithDistance extends Place {

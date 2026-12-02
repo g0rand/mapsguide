@@ -187,3 +187,34 @@ test('searchAttractions returns no results without querying when no categories a
   assert.deepEqual(places, []);
   assert.equal(requested, false);
 });
+
+test('searchAttractions preserves originals and uses Russian OSM tags and country-scoped fallbacks', async () => {
+  const elements = [
+    { type: 'node', id: 1, lat: 55.75, lon: 37.62, tags: {
+      name: 'Museum', 'name:ru': 'Музей', description: 'Art museum',
+      'description:ru': 'Художественный музей', tourism: 'museum',
+    } },
+    { type: 'node', id: 2, lat: 55.75, lon: 37.62, tags: {
+      name: 'Staryy Park', description: 'City park', leisure: 'park',
+    } },
+    { type: 'node', id: 3, lat: 55.75, lon: 37.62, tags: {
+      name: 'City Hall', historic: 'house',
+    } },
+    { type: 'node', id: 1 },
+    { type: 'node', id: 2 },
+  ];
+  const [museum, park, cityHall] = await searchAttractions({
+    lat: 55.75, lng: 37.62, radiusKm: 1,
+    fetchImpl: async () => ({ ok: true, json: async () => ({ elements }) }),
+  });
+  assert.equal(museum.name, 'Музей');
+  assert.equal(museum.description, 'Художественный музей');
+  assert.equal(museum.localization.original_name, 'Museum');
+  assert.equal(museum.localization.original_description, 'Art museum');
+  assert.equal(museum.localization.name_source, 'OpenStreetMap name:ru');
+  assert.equal(park.name, 'Старый Парк');
+  assert.equal(park.localization.name_method, 'transliteration');
+  assert.equal(park.description, 'Парк · Россия');
+  assert.equal(park.localization.description_method, 'category_location');
+  assert.equal(cityHall.name, 'City Hall');
+});

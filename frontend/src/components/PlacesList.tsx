@@ -54,6 +54,7 @@ export const PlacesList: React.FC<PlacesListProps> = ({
               <span className="distance">{place.distance_km.toFixed(1)} км</span>
             </span>
             <span className="place-name">{place.name}</span>
+            {place.localization?.name_method === 'transliteration' && <small>Транслитерация</small>}
             <span className="description">{place.description}</span>
           </button>
         ))}

@@ -41,6 +41,10 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDest
         <button type="button" className="modal-close" aria-label="Закрыть карточку" onClick={closeDetails}>×</button>
 
         <h2 id="place-detail-title">{place.name}</h2>
+        {place.localization?.name_method === 'transliteration' && <p>Автоматическая транслитерация</p>}
+        {place.localization && place.localization.original_name !== place.name && (
+          <p>Исходное название — {place.localization.original_name}</p>
+        )}
         <button type="button" className="btn-primary" onClick={() => { dialogRef.current?.close(); onDestination(place); }}>Выбрать пунктом назначения</button>
 
         <div className="detail-grid">
@@ -58,6 +62,9 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDest
         <div className="detail-section">
           <h3>Описание</h3>
           <p>{place.description}</p>
+          {place.localization?.description_method === 'category_location' && (
+            <p>По категории и местоположению</p>
+          )}
         </div>
 
         {place.osm_url && (

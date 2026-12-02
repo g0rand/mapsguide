@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { localizeRussianPlace } from './russian-localization.js';
 
 const rows = JSON.parse(gunzipSync(readFileSync(new URL('../data/world-places.json.gz', import.meta.url))).toString('utf8'));
+const russianNames = JSON.parse(readFileSync(new URL('../data/geonames-ru.json', import.meta.url), 'utf8'));
+const russianSources = JSON.parse(readFileSync(new URL('../data/geonames-ru-sources.json', import.meta.url), 'utf8'));
 const byLatitude = new Map();
 const byId = new Map();
 
@@ -24,15 +27,26 @@ const groups = {
   'Парк развлечений': 'recreation', 'Зоопарк': 'recreation',
 };
 
-function toPlace([id, name, latitude, longitude, category, country]) {
+function toPlace([id, name, latitude, longitude, category, country, importedRussianName]) {
   const countryName = /^[A-Z]{2}$/.test(country) ? countryNames.of(country) : '';
-  return {
+  const place = {
     id: `geonames-${id}`, name, latitude, longitude, category,
     description: countryName ? `${category} · ${countryName}` : category,
     category_group: groups[category] || 'landmarks',
     source: 'GeoNames',
     source_url: `https://www.geonames.org/${id}/`,
   };
+  if (country !== 'RU') return place;
+  const [russianName, alternateId] = importedRussianName ?? russianNames[id] ?? [];
+  const supplemental = russianSources[id];
+  return localizeRussianPlace(place, {
+    country,
+    russianName: russianName || supplemental?.name,
+    nameSource: alternateId ? `GeoNames ru (alternateNameId ${alternateId})` : supplemental?.source,
+    russianDescription: supplemental?.description,
+    descriptionSource: supplemental?.source,
+    originalDescription: null,
+  });
 }
 
 export function* nearbyWorldPlaces(latitude, longitude, radius, distance) {

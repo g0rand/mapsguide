@@ -125,7 +125,8 @@ export const Map: React.FC<MapProps> = ({
         {/* Place markers */}
         {places.map(place => {
           const category = placeCategory(place);
-          const label = place.name + ' — ' + category.label;
+          const name = place.localization?.name_method === 'transliteration' ? place.name + ' (транслитерация)' : place.name;
+          const label = name + ' — ' + category.label;
           const select = () => onPick ? onPick(place.latitude, place.longitude) : onMarkerClick?.(place);
           return (
             <Marker key={place.id} icon={icons.get(category.id)} title={label} alt={label}

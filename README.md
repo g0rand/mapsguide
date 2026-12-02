@@ -363,9 +363,22 @@ Overpass. Обновление GeoNames не меняет карточки в `p
 переведены. Дополнительные результаты [OpenStreetMap](https://www.openstreetmap.org/copyright)
 запрашиваются через Overpass.
 
-Для обновления скачайте `allCountries.zip` и выполните
-`python scripts/import-geonames.py путь/к/allCountries.zip`. После обновления
-перезапустите API.
+Для полного обновления скачайте `allCountries.zip` и `alternateNamesV2.zip`
+из выгрузки GeoNames. Выполните в корне проекта
+`python scripts/import-geonames.py allCountries.zip --alternate-names alternateNamesV2.zip`.
+Чтобы обновить только русские названия во встроенном каталоге, выполните
+`python scripts/import-geonames.py --bundled-names --alternate-names alternateNamesV2.zip`.
+После обновления перезапустите API.
+
+Для записей с кодом RU варианты GeoNames с меткой `ru` сопоставляются по
+идентификатору объекта. Дополнительные названия и описания в
+`data/geonames-ru-sources.json` привязаны к тем же идентификаторам и содержат
+ссылки на записи Wikidata или сайты учреждений. Для OpenStreetMap используются теги `name:ru` и
+`description:ru`. При отсутствии русского названия латиница в российских
+записях может быть транслитерирована автоматически, с отметкой в интерфейсе.
+Описания на основе категории и местоположения обозначены в карточке. API
+возвращает исходные поля и сведения об источниках в объекте `localization`.
+Подписи фоновой карты входят в растровые тайлы OpenStreetMap.
 
 На карте нажмите на нужную точку или перетащите маркер центра. Ползунок меняет
 радиус окружности, после отпускания ползунка выполняется поиск.

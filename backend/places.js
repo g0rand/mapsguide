@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { localizeRussianPlace } from './russian-localization.js';
 
 const require = createRequire(import.meta.url);
 const PLACE_CATEGORIES = require('../place-categories.json');
@@ -119,15 +120,18 @@ function getCategoryGroup(tags) {
 const QUERY = (lat, lng, radiusMeters, selectedGroups) => {
   const filters = selectedGroups.flatMap((group) => CATEGORY_GROUPS[group].filters);
   const selectors = filters.map(([key, values]) =>
-    `  nwr(around:${radiusMeters},${lat},${lng})["name"]["${key}"~"^(?:${values})$"];`
+    `  nwr(around:${radiusMeters},${lat},${lng})[~"^name(:ru|:en)?$"~"."]["${key}"~"^(?:${values})$"];`
   );
 
   return `
 [out:json][timeout:4];
 (
 ${selectors.join('\n')}
-);
-out center tags;
+)->.places;
+.places out center tags;
+area["ISO3166-1"="RU"]["admin_level"="2"]->.russia;
+nwr.places(area.russia);
+out ids;
 `;
 };
 
@@ -173,9 +177,11 @@ function getAddress(tags) {
   return street || house || tags['addr:full'] || '';
 }
 
-function toPlace(element, center, radiusKm) {
+function toPlace(element, center, radiusKm, russianIds) {
   const tags = element.tags || {};
-  const name = (tags.name || tags['name:ru'] || tags['name:en'] || '').trim();
+  const russianName = tags['name:ru']?.trim();
+  const russianDescription = tags['description:ru']?.trim();
+  const name = tags.name?.trim() || russianName || tags['name:en']?.trim();
   const coordinates = getCoordinates(element);
   if (!name || !coordinates) return null;
 
@@ -184,8 +190,9 @@ function toPlace(element, center, radiusKm) {
 
   const categoryGroup = getCategoryGroup(tags);
   const category = getCategory(tags);
-  return {
-    id: `${element.type}/${element.id}`,
+  const id = `${element.type}/${element.id}`;
+  const place = {
+    id,
     name,
     description: getDescription(tags, category),
     category,
@@ -201,6 +208,16 @@ function toPlace(element, center, radiusKm) {
     wikipedia: tags.wikipedia || '',
     osm_url: `https://www.openstreetmap.org/${element.type}/${element.id}`,
   };
+  const country = russianIds.has(id) || tags['addr:country']?.toUpperCase() === 'RU' ? 'RU' : undefined;
+  if (!country && !russianName && !russianDescription) return place;
+  return localizeRussianPlace({ ...place, source: 'OpenStreetMap' }, {
+    country,
+    russianName,
+    russianDescription,
+    originalDescription: tags.description ?? null,
+    nameSource: 'OpenStreetMap name:ru',
+    descriptionSource: 'OpenStreetMap description:ru',
+  });
 }
 
 export async function searchAttractions({ lat, lng, radiusKm, categories, fetchImpl = fetch }) {
@@ -228,9 +245,13 @@ export async function searchAttractions({ lat, lng, radiusKm, categories, fetchI
       }
 
       const data = await response.json();
+      const elements = data.elements || [];
+      // Only the second Overpass output lists IDs without tags.
+      const russianIds = new Set(elements.filter((element) => !element.tags)
+        .map(({ type, id }) => `${type}/${id}`));
       const seen = new Set();
-      return (data.elements || [])
-        .map((element) => toPlace(element, { lat, lng }, radiusKm))
+      return elements.filter((element) => element.tags)
+        .map((element) => toPlace(element, { lat, lng }, radiusKm, russianIds))
         .filter((place) => {
           if (!place || seen.has(place.id)) return false;
           seen.add(place.id);

@@ -31,7 +31,7 @@ export function MapTools({ activePanel, onToggle }: MapToolsProps) {
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={icon} />
+            {id !== 'search' && <path d={icon} />}
           </svg>
           <span className="map-tools__hint" aria-hidden="true">{label}</span>
         </button>
@@ -39,3 +39,4 @@ export function MapTools({ activePanel, onToggle }: MapToolsProps) {
     </div>
   );
 }
+

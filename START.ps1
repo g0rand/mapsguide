@@ -62,12 +62,24 @@ Set-Location $backendPath
 Write-Host "   ▶️  Backend на http://localhost:3001" -ForegroundColor Cyan
 $backendProcess = Start-Process -FilePath "node" -ArgumentList "server.js" -WorkingDirectory $backendPath -PassThru
 
-Start-Sleep -Seconds 2
+$backendReady = $false
+for ($attempt = 0; $attempt -lt 20; $attempt++) {
+    Start-Sleep -Milliseconds 250
+    try {
+        $health = Invoke-WebRequest -Uri "http://localhost:3001/health" -UseBasicParsing -TimeoutSec 2
+        if ($health.StatusCode -eq 200) { $backendReady = $true; break }
+    } catch { }
+}
+if (-not $backendReady) {
+    Write-Host "❌ Backend не запустился. Проверьте порт 3001 и Node.js." -ForegroundColor Red
+    if ($backendProcess) { Stop-Process -Id $backendProcess.Id -Force -ErrorAction SilentlyContinue }
+    exit 1
+}
 
 # Frontend
 Set-Location $frontendPath
 Write-Host "   ▶️  Frontend на http://localhost:3000" -ForegroundColor Cyan
-$frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run", "dev" -WorkingDirectory $frontendPath -PassThru
+$frontendProcess = Start-Process -FilePath "npm.cmd" -ArgumentList "run", "dev" -WorkingDirectory $frontendPath -PassThru
 
 Write-Host "`n╔════════════════════════════════════════════╗" -ForegroundColor Green
 Write-Host "║  ✅ MapsGuide запущен и готов!            ║" -ForegroundColor Green

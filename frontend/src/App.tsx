@@ -9,6 +9,7 @@ import { placesAPI } from './api';
 import { PlaceWithDistance } from './types';
 import { useUserLocation, type UserCoords } from './hooks/useUserLocation';
 import { MapTools, type MapPanel } from './components/MapTools';
+import { SourceResearchPanel } from './components/SourceResearchPanel';
 import './App.css';
 import './MapTools.css';
 
@@ -193,6 +194,7 @@ function App() {
             </div>
           </section>
           <section className="results-panel" id="map-panel-results" aria-labelledby="map-tool-results" hidden={activePanel !== 'results'}>
+            <SourceResearchPanel />
             <PlacesList places={places} loading={loading} error={error} warning={warning} onSelectPlace={setSelectedPlace} />
           </section>
           <section className="results-panel" id="map-panel-walk" aria-labelledby="map-tool-walk" hidden={activePanel !== 'walk'}>

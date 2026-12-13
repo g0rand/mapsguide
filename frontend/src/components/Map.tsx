@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Popup, ZoomControl, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import categories from '../../../place-categories.json';
@@ -14,6 +14,11 @@ const icons = new globalThis.Map([...categories, { id: 'other', icon: '•' }].m
 
 function RouteLine({ points }: { points: [number, number][] }) {
   const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
   useEffect(() => {
     if (points.length) map.fitBounds(points, { padding: [24, 24] });
   }, [points, map]);
@@ -48,9 +53,20 @@ L.Icon.Default.mergeOptions({
     'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
 });
 
+const searchCenterIcon = new L.Icon({
+  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
+
 function MapCenter({
-  lat, lng, onSelect,
-}: UserCoords & { onSelect: MapProps['onCenterChange'] }) {
+  lat, lng, onSelect, onDrop,
+}: UserCoords & { onSelect: MapProps['onCenterChange']; onDrop: MapProps['onCenterChange'] }) {
+  const position = useMemo(() => L.latLng(lat, lng), [lat, lng]);
+  const droppedPoint = useRef<L.LatLng | null>(null);
   const map = useMapEvents({
     click: ({ latlng }) => {
       const wrapped = latlng.wrap();
@@ -58,9 +74,36 @@ function MapCenter({
     },
   });
   useEffect(() => {
-    map.panTo([lat, lng], { animate: false });
-  }, [map, lat, lng]);
-  return null;
+    const drop = droppedPoint.current;
+    droppedPoint.current = null;
+    // The drop already started its own pan. The search update only confirms the coordinates.
+    if (drop?.lat === position.lat && drop.lng === position.lng) return;
+    map.panTo(position, { animate: false });
+  }, [map, position]);
+
+  return (
+    <Marker
+      position={position}
+      icon={searchCenterIcon}
+      draggable
+      autoPanOnFocus={false}
+      zIndexOffset={1000}
+      eventHandlers={{
+        dragstart: () => map.stop(),
+        dragend: ({ target }) => {
+          const point = (target as L.Marker).getLatLng().wrap();
+          droppedPoint.current = point;
+          map.panTo(point, {
+            animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+            duration: 0.35,
+          });
+          onDrop(point.lat, point.lng);
+        },
+      }}
+    >
+      <Popup>Центр поиска</Popup>
+    </Marker>
+  );
 }
 
 export const Map: React.FC<MapProps> = ({
@@ -82,7 +125,7 @@ export const Map: React.FC<MapProps> = ({
         worldCopyJump
         zoomControl={false}
       >
-        <MapCenter lat={centerLat} lng={centerLng} onSelect={onPick || onCenterChange} />
+        <MapCenter lat={centerLat} lng={centerLng} onSelect={onPick || onCenterChange} onDrop={onCenterChange} />
         <ZoomControl position="bottomright" />
 
         <TileLayer
@@ -95,29 +138,6 @@ export const Map: React.FC<MapProps> = ({
         <RouteLine points={route} />
         {start && <CircleMarker center={start} radius={10} color="#075985" fillOpacity={0.35} interactive={false}><Tooltip permanent direction="left">Старт</Tooltip></CircleMarker>}
         {destination && <CircleMarker center={destination} radius={8} color="green" fillOpacity={1} interactive={false}><Tooltip permanent>Назначение</Tooltip></CircleMarker>}
-
-        {/* Center marker */}
-        <Marker
-          position={[centerLat, centerLng]}
-          icon={new L.Icon({
-            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-            iconSize: [25, 41],
-            iconAnchor: [12, 41],
-            popupAnchor: [1, -34],
-            shadowSize: [41, 41],
-          })}
-          draggable
-          zIndexOffset={1000}
-          eventHandlers={{
-            dragend: ({ target }) => {
-              const point = target.getLatLng().wrap();
-              onCenterChange(point.lat, point.lng);
-            },
-          }}
-        >
-          <Popup>Центр поиска</Popup>
-        </Marker>
 
         {/* Search radius circle */}
         <Circle center={[centerLat, centerLng]} radius={radius * 1000} interactive={false} />

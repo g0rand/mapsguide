@@ -4,8 +4,9 @@ import {
   emptyWalkProfile, parseWalkProfile, rankWalk, walkCategories, walkCategory, WALK_STORAGE_KEY,
 } from '../walk';
 import type { WalkMark, WalkProfile } from '../walk';
+import { WalkPlanner, type WalkStartControls } from './WalkPlanner';
 
-interface WalkRecommendationsProps {
+interface WalkRecommendationsProps extends WalkStartControls {
   hidden: boolean;
   places: PlaceWithDistance[];
   loading: boolean;
@@ -14,7 +15,7 @@ interface WalkRecommendationsProps {
   onSelectPlace: (place: PlaceWithDistance) => void;
 }
 
-export function WalkRecommendations({ hidden, places, loading, error, warning, onSelectPlace }: WalkRecommendationsProps) {
+export function WalkRecommendations({ hidden, places, loading, error, warning, onSelectPlace, ...walkStart }: WalkRecommendationsProps) {
   const [profile, setProfile] = useState(() => {
     try {
       return parseWalkProfile(localStorage.getItem(WALK_STORAGE_KEY));
@@ -24,7 +25,8 @@ export function WalkRecommendations({ hidden, places, loading, error, warning, o
   });
   const [storageError, setStorageError] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const recommendations = rankWalk(places, profile);
+  const [minutes, setMinutes] = useState(60);
+  const recommendations = hidden ? [] : rankWalk(places, profile);
   const personalized = profile.interests.length > 0 || profile.marks.length > 0;
 
   function updateProfile(next: WalkProfile, message: string) {
@@ -51,8 +53,6 @@ export function WalkRecommendations({ hidden, places, loading, error, warning, o
     const marks = [...profile.marks.filter((entry) => entry.id !== place.id), mark];
     updateProfile({ ...profile, marks }, kind === 'saved' ? 'Место сохранено' : 'Место скрыто из подборки');
   }
-
-  if (hidden) return null;
 
   return (
     <section className="walk-panel" aria-label="Прогулка под тебя">
@@ -101,9 +101,13 @@ export function WalkRecommendations({ hidden, places, loading, error, warning, o
       {warning && <p role="status">{warning}</p>}
       {loading && <p>Загрузка мест…</p>}
       {error && <p role="alert">{error}</p>}
-      {!loading && !error && !recommendations.length && (
+      <WalkPlanner key={JSON.stringify([walkStart.start.lat, walkStart.start.lng, walkStart.radius, profile])}
+        {...walkStart} places={places} disabled={loading || !!error} profile={profile}
+        onSelectPlace={onSelectPlace} minutes={minutes} onMinutesChange={setMinutes} />
+      {!hidden && !loading && !error && !recommendations.length && (
         <p>{places.length ? 'Все места в этом районе скрыты. Отметки можно снять в разделе «Мои отметки».' : 'Мест поблизости не найдено.'}</p>
       )}
+      <h3>Рекомендации поблизости</h3>
       <ol className="walk-cards" aria-label="Рекомендации">
         {recommendations.map(({ place, reason, saved }) => (
           <li key={place.id} className="walk-card">

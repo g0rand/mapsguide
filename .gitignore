@@ -22,3 +22,7 @@ Thumbs.db
 
 # Docker
 .env.local
+
+/backend/node_modules/
+/frontend/dist/
+

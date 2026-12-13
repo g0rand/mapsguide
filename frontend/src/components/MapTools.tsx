@@ -13,11 +13,23 @@ export type MapPanel = (typeof tools)[number]['id'];
 interface MapToolsProps {
   activePanel: MapPanel | null;
   onToggle: (panel: MapPanel) => void;
+  geoLoading: boolean;
+  onLocate: () => void;
 }
 
-export function MapTools({ activePanel, onToggle }: MapToolsProps) {
+export function MapTools({ activePanel, onToggle, geoLoading, onLocate }: MapToolsProps) {
   return (
     <div className="map-tools" role="group" aria-label="Инструменты карты">
+      <button type="button" className="map-tools__button" aria-label="Моё местоположение"
+        disabled={geoLoading} onClick={onLocate}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="7" />
+          <circle cx="12" cy="12" r="2" />
+          <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+        </svg>
+        <span className="map-tools__hint" aria-hidden="true">Моё местоположение</span>
+      </button>
       {tools.map(({ id, label, icon }) => (
         <button
           key={id}
@@ -31,7 +43,7 @@ export function MapTools({ activePanel, onToggle }: MapToolsProps) {
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            {id !== 'search' && <path d={icon} />}
+            <path d={icon} />
           </svg>
           <span className="map-tools__hint" aria-hidden="true">{label}</span>
         </button>
@@ -39,4 +51,3 @@ export function MapTools({ activePanel, onToggle }: MapToolsProps) {
     </div>
   );
 }
-

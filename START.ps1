@@ -60,20 +60,20 @@ Write-Host "`n🚀 Запуск сервисов..." -ForegroundColor Yellow
 # Backend
 Set-Location $backendPath
 Write-Host "   ▶️  Backend на http://localhost:3001" -ForegroundColor Cyan
-$backendProcess = Start-Process -FilePath "node" -ArgumentList "server.js" -PassThru
+$backendProcess = Start-Process -FilePath "node" -ArgumentList "server.js" -WorkingDirectory $backendPath -PassThru
 
 Start-Sleep -Seconds 2
 
 # Frontend
 Set-Location $frontendPath
-Write-Host "   ▶️  Frontend на http://localhost:5173" -ForegroundColor Cyan
-$frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run", "dev" -PassThru
+Write-Host "   ▶️  Frontend на http://localhost:3000" -ForegroundColor Cyan
+$frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run", "dev" -WorkingDirectory $frontendPath -PassThru
 
 Write-Host "`n╔════════════════════════════════════════════╗" -ForegroundColor Green
 Write-Host "║  ✅ MapsGuide запущен и готов!            ║" -ForegroundColor Green
 Write-Host "╚════════════════════════════════════════════╝" -ForegroundColor Green
 
-Write-Host "`n🌐 Открой в браузере: http://localhost:5173/" -ForegroundColor Green
+Write-Host "`n🌐 Открой в браузере: http://localhost:3000/" -ForegroundColor Green
 Write-Host "⏹️  Нажми Ctrl+C чтобы остановить сервисы" -ForegroundColor Yellow
 Write-Host ""
 
@@ -89,3 +89,4 @@ finally {
     if ($frontendProcess) { Stop-Process -Id $frontendProcess.Id -Force -ErrorAction SilentlyContinue }
     Write-Host "✅ Сервисы остановлены" -ForegroundColor Green
 }
+

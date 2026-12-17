@@ -19,7 +19,7 @@ export function stopPoint(place: PlaceWithDistance): UserCoords {
   return { lat: place.latitude, lng: place.longitude };
 }
 
-function distance(from: UserCoords, to: UserCoords) {
+export function distance(from: UserCoords, to: UserCoords) {
   const radians = Math.PI / 180;
   const a = Math.sin((to.lat - from.lat) * radians / 2) ** 2 +
     Math.cos(from.lat * radians) * Math.cos(to.lat * radians) *
@@ -90,7 +90,7 @@ export function suggestWalk(
 
   const themeFeedback = new Map<string, number>();
   for (const theme of new Set(profile.interests)) {
-    const eligible = ranked.filter(({ place }) => walkCategory(place) === theme && fits(place.distance_km, 2));
+    const eligible = ranked.filter(({ place }) => (theme === "mixed" || walkCategory(place) === theme) && fits(place.distance_km, 2));
     eligibleThemes.set(theme, eligible);
     const matching = eligible.slice(0, 40);
     const themeVotes = ratings.filter(rating => rating.theme === theme);

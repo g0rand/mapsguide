@@ -6,10 +6,11 @@ interface PlaceDetailProps {
   place: PlaceWithDistance | null;
   onDestination: (place: PlaceWithDistance, fromUser: boolean) => void;
   onClose: () => void;
+  onTransit: (place: PlaceWithDistance) => void;
   onRate?: (place: PlaceWithDistance, kind: 'liked' | 'disliked') => void;
 }
 
-export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDestination, onRate }) => {
+export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDestination, onRate, onTransit }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -47,8 +48,10 @@ export const PlaceDetail: React.FC<PlaceDetailProps> = ({ place, onClose, onDest
           <p>Исходное название — {place.localization.original_name}</p>
         )}
         <div className="detail-route-actions">
-          <button type="button" className="btn-primary" onClick={() => { dialogRef.current?.close(); onDestination(place, true); }}>Маршрут от меня</button>
+          <button type="button" className="btn-primary" onClick={() => { dialogRef.current?.close(); onTransit(place); }}>Общественным транспортом от меня</button>
+          <button type="button" className="btn-secondary" onClick={() => { dialogRef.current?.close(); onDestination(place, true); }}>На машине от меня</button>
           <button type="button" className="btn-secondary" onClick={() => { dialogRef.current?.close(); onDestination(place, false); }}>Выбрать пунктом назначения</button>
+
         </div>
         {onRate && <div className="detail-route-actions" aria-label="Оценка места">
           <button type="button" className="btn-secondary" onClick={() => onRate(place, 'liked')}>Нравится</button>

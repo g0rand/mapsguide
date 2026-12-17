@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Popup, ZoomContr
 import L from 'leaflet';
 import categories from '../../../place-categories.json';
 import { placeCategory } from '../placeCategory';
+import { journeyColors, type JourneyLeg } from '../cityJourney';
 
 const icons = new globalThis.Map([...categories, { id: 'other', icon: '•' }].map(({ id, icon }) => [
   id, L.divIcon({
@@ -12,7 +13,7 @@ const icons = new globalThis.Map([...categories, { id: 'other', icon: '•' }].m
   }),
 ]));
 
-function RouteLine({ points }: { points: [number, number][] }) {
+function RouteLine({ points, legs }: { points: [number, number][]; legs?: JourneyLeg[] }) {
   const map = useMap();
   useEffect(() => {
     const observer = new ResizeObserver(() => map.invalidateSize());
@@ -22,6 +23,9 @@ function RouteLine({ points }: { points: [number, number][] }) {
   useEffect(() => {
     if (points.length) map.fitBounds(points, { padding: [24, 24] });
   }, [points, map]);
+  if (legs) return <>{legs.map((leg, index) => <Polyline key={index} interactive={false} positions={leg.points}
+    pathOptions={{ color: journeyColors[leg.mode], dashArray: leg.mode === 'walk' || leg.mode === 'transfer' ? '5 7' : undefined,
+      weight: 5 }} />)}</>;
   return points.length ? <Polyline positions={points} interactive={false} /> : null;
 }
 
@@ -39,6 +43,7 @@ interface MapProps {
   start: UserCoords | null;
   destination: UserCoords | null;
   route: [number, number][];
+  journeyLegs?: JourneyLeg[];
   onPick?: (lat: number, lng: number) => void;
   userCoords?: UserCoords | null;
 }
@@ -113,7 +118,7 @@ export const Map: React.FC<MapProps> = ({
   places,
   onMarkerClick,
   onCenterChange,
-  start, destination, route, onPick, userCoords = null,
+  start, destination, route, journeyLegs, onPick, userCoords = null,
 }) => {
   return (
     <div className="map-container">
@@ -135,7 +140,7 @@ export const Map: React.FC<MapProps> = ({
 
         {/* Текущая позиция пользователя */}
         <UserLocationMarker coords={userCoords} />
-        <RouteLine points={route} />
+        <RouteLine points={route} legs={journeyLegs} />
         {start && <CircleMarker center={start} radius={10} color="#075985" fillOpacity={0.35} interactive={false}><Tooltip permanent direction="left">Старт</Tooltip></CircleMarker>}
         {destination && <CircleMarker center={destination} radius={8} color="green" fillOpacity={1} interactive={false}><Tooltip permanent>Назначение</Tooltip></CircleMarker>}
 

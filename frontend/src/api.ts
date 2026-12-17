@@ -16,9 +16,9 @@ export const placesAPI = {
     return response.data;
   },
 
-  search: async (params: SearchParams): Promise<PlacesResponse> => {
+  search: async (params: SearchParams, signal?: AbortSignal): Promise<PlacesResponse> => {
     const response = await api.get('/places', {
-      params,
+      params, signal,
       paramsSerializer: (searchParams) => {
         const query = new URLSearchParams();
         Object.entries(searchParams).forEach(([key, value]) => {
